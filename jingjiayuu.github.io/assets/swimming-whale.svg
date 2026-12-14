@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 52">
+  <defs>
+    <linearGradient id="flippers" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#91acc5"/>
+      <stop offset=".4" stop-color="#c8d9e9"/>
+      <stop offset=".6" stop-color="#c8d9e9"/>
+      <stop offset="1" stop-color="#91acc5"/>
+    </linearGradient>
+    <linearGradient id="flukes" gradientUnits="userSpaceOnUse" x1="3" y1="26" x2="27" y2="26">
+      <stop stop-color="#96b0c9"/>
+      <stop offset="1" stop-color="#d0deeb"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#flippers)" d="M77 18C69 11 60 6 48 3c1 7 7 15 17 20Zm0 16c-8 7-17 12-29 15 1-7 7-15 17-20Z"/>
+  <path fill="url(#flukes)" d="M27 23c-8-1-12-11-24-12 1 6 4 11 9 15-5 4-8 9-9 15 12-1 16-11 24-12 21-1 33 13 58 13 13 0 23-6 23-16s-10-16-23-16c-25 0-37 14-58 13Z"/>
+</svg>
