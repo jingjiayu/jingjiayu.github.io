@@ -17,13 +17,6 @@
       location.replace(destination.href);
     }
   </script>
-  <script>
-    try {
-      const lang = new URLSearchParams(location.search).get('lang');
-      if ((lang || localStorage.getItem('atlas-language')) === 'en') document.documentElement.lang = 'en';
-      if (lang === 'en' || lang === 'both') localStorage.setItem('atlas-language', lang);
-    } catch {}
-  </script>
   <script src="./theme.js"></script>
   <script defer src="./english.js"></script>
   <script defer src="./language.js"></script>

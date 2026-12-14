@@ -5,11 +5,25 @@
   window.saveAtlasFavorites=()=>{try{localStorage.setItem('atlas-favorites-v1',JSON.stringify([...window.ATLAS_FAVORITES]));}catch(_){}};
   const root = document.documentElement;
   if (!root) return;
-  const key = 'atlas-color-theme-v1';
-  let saved;
-  try { saved = localStorage.getItem(key); } catch (_) {}
-  let theme = saved === 'day' || saved === 'night' ? saved :
-    (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
+  // Carry explicit choices only across links within this atlas, never across fresh entries.
+  const base = new URL('./', location.href);
+  const navigation = performance.getEntriesByType('navigation')[0];
+  const referrer = document.referrer && new URL(document.referrer);
+  const internal = navigation?.type !== 'reload' && referrer &&
+    referrer.origin === base.origin && referrer.pathname.startsWith(base.pathname);
+  const key = 'circuit-visit-theme';
+  let theme = 'night';
+  try {
+    if (internal && sessionStorage.getItem(key) === 'day') theme = 'day';
+    sessionStorage.setItem(key, theme);
+  } catch (_) {}
+  const params = new URL(location.href);
+  if (internal && params.searchParams.get('lang') === 'en') {
+    root.lang = 'en';
+  } else if (params.searchParams.has('lang') && /^https?:$/.test(params.protocol)) {
+    params.searchParams.delete('lang');
+    try { history.replaceState(null, '', params); } catch (_) {}
+  }
   function apply(value) {
     theme = value;
     root.dataset.theme = theme;
@@ -32,7 +46,7 @@
     apply(theme);
     document.getElementById('theme-toggle')?.addEventListener('click', () => {
       apply(theme === 'night' ? 'day' : 'night');
-      try { localStorage.setItem(key, theme); } catch (_) {}
+      try { sessionStorage.setItem(key, theme); } catch (_) {}
     });
   });
 })();

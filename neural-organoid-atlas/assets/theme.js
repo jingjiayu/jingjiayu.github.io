@@ -16,31 +16,28 @@
   };
   const root = document.documentElement;
   if (!root) return;
-  // A locale URL always wins. Only unprefixed links use the saved preference.
-  if (root.dataset.legacy === "true") {
-    try {
-      if (localStorage.getItem("noa-language-v1") === "zh") {
-        const base = new URL(root.dataset.base, location.href);
-        const route = location.pathname.slice(base.pathname.length);
-        const url = new URL("zh/" + route, base);
-        url.search = location.search;
-        url.hash = location.hash;
-        location.replace(url.href);
-      }
-    } catch (_) {}
-  }
-  const key = "noa-color-theme-v1";
-  let saved;
+  // Carry explicit choices only across links within this atlas, never across fresh entries.
+  const base = new URL(root.dataset.base, location.href);
+  const navigation = performance.getEntriesByType('navigation')[0];
+  const referrer = document.referrer && new URL(document.referrer);
+  const internal = navigation?.type !== 'reload' && referrer &&
+    referrer.origin === base.origin && referrer.pathname.startsWith(base.pathname);
+  const key = 'noa-visit-theme';
+  let theme = 'night';
   try {
-    saved = localStorage.getItem(key);
+    if (internal && sessionStorage.getItem(key) === 'day') theme = 'day';
+    sessionStorage.setItem(key, theme);
   } catch (_) {}
-  let theme =
-    saved === "day" || saved === "night"
-      ? saved
-      : typeof matchMedia === "function" &&
-          matchMedia("(prefers-color-scheme: dark)").matches
-        ? "night"
-        : "day";
+  // Resolve relative to the atlas, including when hosted in a Pages subdirectory.
+  if (root.dataset.locale === 'en' && (!internal || root.dataset.legacy === 'true')) {
+    const route = location.pathname.slice(base.pathname.length).replace(/^en\//, '');
+    const url = new URL('zh/' + route, base);
+    url.search = location.search;
+    url.hash = location.hash;
+    root.dataset.theme = 'night';
+    location.replace(url.href);
+    return;
+  }
   function apply(value) {
     theme = value;
     root.dataset.theme = theme;
@@ -60,14 +57,14 @@
     if (!button) return;
     apply(button.dataset.mode);
     try {
-      localStorage.setItem(key, theme);
+      sessionStorage.setItem(key, theme);
     } catch (_) {}
   });
   document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         try {
-          const current = localStorage.getItem(key);
+          const current = sessionStorage.getItem(key);
           if (current === "night" || current === "day") apply(current);
         } catch (_) {}
       }
