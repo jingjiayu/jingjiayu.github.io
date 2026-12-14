@@ -31,7 +31,7 @@
   --gutter: clamp(1rem, 3.3vw, 3rem);
 }
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: dark), screen and (max-width: 47.99rem), screen and (pointer: coarse) and (max-height: 32rem) {
   :root {
     color-scheme: dark;
     --paper: #111b2b;
@@ -195,7 +195,7 @@ img, svg { max-width: 100%; }
 #open-science .section-title { font-size: 1.48rem; margin-bottom: 0.68rem; }
 #open-science h3 { font: 650 0.98rem/1.35 var(--sans); letter-spacing: -0.02em; }
 .project + .project { margin-top: 0.85rem; }
-.project p { margin-top: 0.22rem; color: var(--muted); font-size: 0.86rem; line-height: 1.42; }
+#open-science > p { margin-top: 0.7rem; color: var(--muted); font-size: 0.86rem; line-height: 1.42; }
 .detail { padding-block: 3.1rem; }
 .detail > p { margin-bottom: 1rem; }
 .detail .prose p + p { margin-top: 0.85rem; }
