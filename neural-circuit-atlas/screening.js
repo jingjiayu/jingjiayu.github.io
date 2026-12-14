@@ -1,0 +1,17 @@
+/* Lazy per-year inventory: a downloaded hit is never counted as reviewed. */
+if(typeof document.addEventListener==='function') document.addEventListener('DOMContentLoaded',async()=>{
+ const section=document.getElementById('complete-screening');if(!section)return;
+ const summary=document.getElementById('screening-summary'),list=document.getElementById('screening-list');
+ const year=document.getElementById('screening-year'),status=document.getElementById('screening-status'),query=document.getElementById('screening-query');
+ const basis=document.getElementById('screening-basis');
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let rows=[],limit=50,request=0;const cache=new Map();
+ function render(){const term=query.value.trim().toLowerCase();const filtered=rows.filter(p=>(!status.value||p.decision===status.value)&&(!basis?.value||p.basis===basis.value)&&(!term||`${p.pmid} ${p.title} ${p.reason} ${globalThis.window?.atlasTranslate?.(p.reason)}`.toLowerCase().includes(term)));
+  list.innerHTML=`<p>本年匹配 ${filtered.length.toLocaleString()} 条，显示前 ${Math.min(limit,filtered.length)} 条。</p>`+filtered.slice(0,limit).map(p=>`<article class="batch-record"><strong><a href="${p.source}" target="_blank" rel="noopener">${esc(p.title)}${!globalThis.window?.atlasEnglish?.()&&globalThis.window?.chineseTitle?.(p)?`（${esc(globalThis.window.chineseTitle(p))}）`:""}</a></strong><p>${esc(p.date)} · PMID ${p.pmid} · ${esc(p.decision)}</p><p>${esc(p.reason)}</p><small>判断依据：${esc(p.basis)}</small></article>`).join('');globalThis.window?.atlasLocalize?.(list);document.getElementById('screening-more').hidden=limit>=filtered.length;
+ }
+ async function load(){const id=++request;list.textContent=globalThis.window?.atlasEnglish?.()?'Loading records…':'正在读取本年度完整台账…';try{if(!cache.has(year.value)){const r=await fetch(`./screening/${year.value}.json`);if(!r.ok)throw Error('fetch');cache.set(year.value,await r.json())}if(id!==request)return;rows=cache.get(year.value);limit=50;if(basis){const previous=basis.value;basis.innerHTML='<option value="">All bases</option>'+[...new Set(rows.map(p=>p.basis))].sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');basis.value=[...new Set(rows.map(p=>p.basis))].includes(previous)?previous:'';}render()}catch(e){if(id===request)list.textContent=globalThis.window?.atlasEnglish?.()?'Records unavailable. Try again or download the CSV.':'台账暂时无法读取；请使用在线页面或下载完整 CSV。'}}
+ try{const r=await fetch('./screening/manifest.json');if(!r.ok)throw Error('fetch');const m=await r.json();summary.textContent=`检索截止 ${m.cutoff} · 原始命中 ${m.rawHits.toLocaleString()} · 去重后 ${m.uniqueHits.toLocaleString()}。未筛 ${m.counts.Pending.toLocaleString()}；已有纳入 ${m.counts['Previously included']||0}；已排除 ${m.counts.Excluded||0}；正文待复核 ${m.counts['Full-text pending']||0}；缺来源待判断 ${m.counts['Source needed']||0}。尚未筛完全部命中。`;globalThis.window?.atlasLocalize?.(summary);await load()}catch(e){summary.textContent=globalThis.window?.atlasEnglish?.()?'Connect to the internet to load the inventory.':'完整台账需联网读取；离线副本仍保留原研究索引。'}
+ globalThis.window?.addEventListener?.('atlas-language',render);
+ basis?.addEventListener('change',()=>{limit=50;render()});
+ year.addEventListener('change',load);status.addEventListener('change',()=>{limit=50;render()});query.addEventListener('input',()=>{limit=50;render()});document.getElementById('screening-more').addEventListener('click',()=>{limit+=100;render()});
+});

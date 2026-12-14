@@ -1,0 +1,87 @@
+{
+  "cutoff": "2026-10-06",
+  "completeInventory": true,
+  "rawHits": 59431,
+  "uniqueHits": 59431,
+  "counts": {
+    "Pending": 59009,
+    "Previously included": 299,
+    "Excluded": 81,
+    "Full-text pending": 40,
+    "Source needed": 2
+  },
+  "years": [
+    {
+      "year": 2020,
+      "hits": 7184,
+      "counts": {
+        "Pending": 7159,
+        "Previously included": 25
+      },
+      "query": "SRC:MED AND FIRST_PDATE:[2020-01-01 TO 2020-12-31] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
+    },
+    {
+      "year": 2021,
+      "hits": 8098,
+      "counts": {
+        "Pending": 8073,
+        "Previously included": 25
+      },
+      "query": "SRC:MED AND FIRST_PDATE:[2021-01-01 TO 2021-12-31] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
+    },
+    {
+      "year": 2022,
+      "hits": 8602,
+      "counts": {
+        "Pending": 8577,
+        "Previously included": 25
+      },
+      "query": "SRC:MED AND FIRST_PDATE:[2022-01-01 TO 2022-12-31] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
+    },
+    {
+      "year": 2023,
+      "hits": 8187,
+      "counts": {
+        "Pending": 8161,
+        "Previously included": 26
+      },
+      "query": "SRC:MED AND FIRST_PDATE:[2023-01-01 TO 2023-12-31] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
+    },
+    {
+      "year": 2024,
+      "hits": 9089,
+      "counts": {
+        "Pending": 9015,
+        "Previously included": 71,
+        "Excluded": 3
+      },
+      "query": "SRC:MED AND FIRST_PDATE:[2024-01-01 TO 2024-12-31] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
+    },
+    {
+      "year": 2025,
+      "hits": 10519,
+      "counts": {
+        "Pending": 10488,
+        "Previously included": 29,
+        "Excluded": 2
+      },
+      "query": "SRC:MED AND FIRST_PDATE:[2025-01-01 TO 2025-12-31] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
+    },
+    {
+      "year": 2026,
+      "hits": 7752,
+      "counts": {
+        "Excluded": 76,
+        "Full-text pending": 40,
+        "Previously included": 98,
+        "Source needed": 2,
+        "Pending": 7536
+      },
+      "query": "SRC:MED AND FIRST_PDATE:[2026-01-01 TO 2026-10-06] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
+    }
+  ],
+  "newIndividualAssessments": 89,
+  "newConclusiveTitleAbstractAssessments": 84,
+  "allScreened": false,
+  "note": "完整检索台账不等于完整筛选；Full-text pending 尚未完成正文核验。"
+}
