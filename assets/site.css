@@ -230,10 +230,20 @@ img, svg { max-width: 100%; }
     position: fixed;
     top: var(--offset);
     width: var(--sidebar);
-    max-height: calc(100dvh - var(--offset) - 1rem);
+    height: calc(100dvh - var(--offset));
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
     scrollbar-width: thin;
-    padding-bottom: 0.5rem;
+  }
+  .profile > * { flex-shrink: 0; }
+  #open-science {
+    width: 100%;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 0.95rem;
   }
   .portrait { width: clamp(9rem, 14vw, 12.1rem); }
   .whale-follower { width: clamp(2.4rem, 4.6vw, 4rem); }
@@ -244,7 +254,7 @@ img, svg { max-width: 100%; }
   .profile h1 { font-size: 2.1rem; }
   .profile-links { margin-top: 0.55rem; }
   .profile-links a { min-height: 2rem; }
-  #open-science { margin-top: 0.6rem; padding-top: 0.7rem; }
+  #open-science { margin-top: 0.6rem; padding-block: 0.7rem; }
 }
 @media (max-width: 47.99rem) {
   .page-layout { grid-template-columns: 1fr; gap: 1.65rem; padding-block: 2rem 3.1rem; }
