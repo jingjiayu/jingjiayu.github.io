@@ -1,5 +1,8 @@
 // Editorial translations and machine-assisted glosses, keyed by exact source text.
 window.atlasDictionary = {
+ "本网站解释权归创建者": "Interpretation reserved to the creator",
+ "所有，": " ",
+ "资源版权归各自权利方所有。": "Publication rights belong to their respective copyright holders",
  "涵盖神经元群、局部微环路和跨区域通路": "Neuronal populations, microcircuits and long-range pathways",
  "检索台账": "Search inventory",
  "筛选": "Filters",
