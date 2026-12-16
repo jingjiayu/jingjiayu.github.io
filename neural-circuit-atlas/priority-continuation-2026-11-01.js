@@ -667,6 +667,18 @@ for(const [pmid,fields] of Object.entries(translations)){
      mainTextVerification:{status:bodySource?'targeted_reviewed':'pending',checkedOn:'2026-12-15',source:bodySource||url,scope:bodyScope||'仅完成摘要归纳；未完成正式正文阅读。'},
      supplementVerification:supplement||{status:'pending',checkedOn:'2026-12-15',note:'全部独立附件清单及内容未实际核验。',files:[]}});
    }
+   {
+    const p=window.NOV23_PAPERS.find(p=>p.pmid==='43181867');const source='https://link.springer.com/article/10.1186/s12987-026-00870-x';
+    Object.assign(p,{reviewStatus:'full',reviewLevel:'full',verifiedOn:'2026-12-16',reviewSource:source,
+     methodsText:'正式版从68名疑似患者筛选出23名确诊iNPH，与20名右利手对照比较，MRI均在腰穿放液前完成。以DSI、广义q采样和确定性追踪构建AAL-90无向流线计数网络，跨0.01–0.20密度计算图指标AUC；模块划分基于组水平网络而非每名受试者独立模块。采用NBS、可用协变量敏感性分析及探索性临床量表相关；回归筛选和ROC均用同一队列，无交叉或外部验证。',
+     finding:'患者网络分离增强、整合减弱；双侧SMA、内侧额上回及楔前叶连接降低，另涉及额上—中扣带及中扣带—旁中央连接。左距状沟枢纽不再出现，左SMA成为枢纽；不能由横断面判定代偿或致病。二值传递性与加权同配性组合的表观AUC为0.867，未与单指标模型检出显著AUC差异，也不等于证明模型等效。',
+     novelty:'提供明确结构连接子网络及跨密度拓扑结果，研究不是仅测量区域体积。仅23名患者，无事先功效估计；缺少教育、BMI及部分血管史。无反向相位编码，未做完整topup畸变校正；TIP移除流线数未记录，仅单评定者目视QC，流线数不是轴突计数。正文将右中扣带—左旁中央连接列在“同半球”路径下，与左右标签矛盾，保留疑点。附件两份DOCX未实际阅读，主表独立全尺寸页面也未逐表核验，不冒称完整统计审计。',
+     reviewNote:'实际定向阅读正式HTML的Materials and methods、Results、全部网络比较结果、Discussion及局限和图2–5图注；未独立复算，主表全尺寸页及独立附件未读。',
+     mainTextVerification:{status:'targeted_reviewed',checkedOn:'2026-12-16',source,scope:'正式方法、结果全部网络比较段、讨论/局限、图2–5图注；主表全尺寸页未逐表核验，非独立统计审计。'},
+     supplementVerification:{status:'pending',checkedOn:'2026-12-16',note:'已确认正式出版页列两份DOCX，但尚未实际阅读；不因正文引用或已找到下载链接升级。',files:[1,2].map(i=>({name:'Supplementary material '+i+' (DOCX)',url:'https://static-content.springer.com/esm/art%3A10.1186%2Fs12987-026-00870-x/MediaObjects/12987_2026_870_MOESM'+i+'_ESM.docx',status:'pending'}))}});
+    p.reviewSources.unshift({label:'已定向核对的正式发表正文',url:source});
+    const q=window.NOV23_PAPERS.find(p=>p.pmid==='43179738');q.bodyAccessCheck={status:'pending',reviewed:false,checkedOn:'2026-12-16',source:'https://www.sciencedirect.com/science/article/pii/S2352396426004925',reason:'正式正文入口HTTP 403，195字节响应，不计正文取得或核验。'};
+   }
    window.NOV23_ADDITIONS=(window.NOV23_PAPERS||[]).filter(p=>!window.CIRCUIT_PAPERS.some(q=>q.pmid===p.pmid||q.doi?.toLowerCase()===p.doi.toLowerCase()));
    window.CIRCUIT_PAPERS.push(...window.NOV23_ADDITIONS);
    for(const r of window.NOV23_STOCK||[]){
