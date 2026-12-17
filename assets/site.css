@@ -3,14 +3,14 @@
   src: url("./dm.woff2") format("woff2");
   font-style: normal;
   font-weight: 400 700;
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: "Source Serif 4";
   src: url("./serif.woff2") format("woff2");
   font-style: normal;
   font-weight: 400 650;
-  font-display: swap;
+  font-display: block;
 }
 
 :root {
@@ -280,3 +280,23 @@ img, svg { max-width: 100%; }
   .academic-content { border: 0; padding: 0; }
   .publication, .timeline-entry { break-inside: avoid; }
 }
+
+html.type-fallback { --sans: system-ui, sans-serif; --serif: Georgia, serif; }
+.type-pending main { opacity: 0; }
+.portrait { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--section-tint); }
+.portrait img, .photo-loading { position: absolute; inset: 0; width: 100%; height: 100%; }
+.portrait img { display: block; object-fit: cover; opacity: 0; }
+.photo-loading { display: flex; flex-direction: column; gap: .55rem; align-items: center; justify-content: center; color: var(--muted); font-size: .875rem; border: 1px solid var(--line); border-radius: inherit; }
+.photo-loading svg { width: 30px; height: 30px; color: var(--accent); }
+.portrait.ready img, .portrait.unavailable img { opacity: 1; }
+.portrait.ready .photo-loading, .portrait.unavailable .photo-loading { display: none; }
+@media (scripting: none) {
+  .portrait img { opacity: 1; }
+  .photo-loading { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main { transition: opacity 180ms ease-out; }
+  .portrait img { transition: opacity 160ms ease-out; }
+  .photo-loading svg { animation: photo-spin 1.3s linear infinite; }
+}
+@keyframes photo-spin { to { transform: rotate(360deg); } }
