@@ -37,10 +37,30 @@
       .finally(() => clearTimeout(timer));
   })();
   </script>
-  <script src="./assets/whale-motion.js" defer></script>
+  <style>
+  @media screen {
+:root{    color-scheme: dark;
+    --paper: #111b2b;
+    --section-tint: #142035;
+    --ink: #edf3ff;
+    --body: #d6e0ef;
+    --muted: #aebdd4;
+    --accent: #a6ceff;
+    --accent-strong: #d0e5ff;
+    --line: #354760;
+    --line-strong: #526a8b;
+    --focus: #b4cbff;}
+
+.pelagic {display:block;position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;user-select:none;}
+main {position:relative;z-index:1}
+  }
+  @media print { .pelagic {display:none!important} }
+  </style>
+  <script src="./assets/whale-motion.js?v=e22cf5da4d" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Jiayu Jing", "jobTitle": "MSc in Neurobiology", "description": "Jiayu Jing is an MSc student in Neurobiology at Fudan University studying neural circuits, adaptive behavior, and metabolic neuropathology.", "affiliation": {"@type": "EducationalOrganization", "name": "Institutes of Brain Science", "parentOrganization": {"@type": "CollegeOrUniversity", "name": "Fudan University"}}, "url": "https://jingjiayu.github.io/", "sameAs": ["https://orcid.org/0009-0007-9386-9256", "https://github.com/jingjiayu"], "image": "https://jingjiayu.github.io/assets/jiayu-jing.webp"}</script>
 </head>
 <body id="top">
+  <canvas class="pelagic" aria-hidden="true"></canvas>
   <a class="skip" href="#main">Skip to content</a>
   <main id="main" tabindex="-1"><div class="shell page-layout"><aside class="profile" aria-labelledby="name">
       <div class="portrait"><span class="photo-loading" role="status"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="13" opacity=".24" pathLength="120" stroke-dasharray="4 6"/><circle cx="16" cy="16" r="13" pathLength="120" stroke-dasharray="4 6 4 6 4 96"/></svg>Loading</span><img src="./assets/jiayu-jing.webp" alt="Portrait of Jiayu Jing" width="1280" height="1280" fetchpriority="high" onload="this.parentElement.classList.add(&quot;ready&quot;)" onerror="this.parentElement.classList.add(&quot;unavailable&quot;)"></div><h1 id="name"><a href="https://jingjiayu.github.io/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">Jiayu Jing</a></h1>
@@ -130,6 +150,5 @@
             <div><h3>Quantitative and Molecular Pathology in Forensic Medicine</h3><p class="institution">Southern Medical University</p>
             <p class="research-description">How can quantitative and molecular evidence inform the investigation of sudden death?<br>Using statistical analyses of nationwide autopsy records and molecular investigations of individual cases, I contributed to establishing postmortem heart-weight reference values and investigated fatal metabolic and infectious disorders.</p><div class="link-row"><span>Related publications</span><a href="#neonatal-cact" class="reference-number" aria-label="1. Cardiovascular Pathology">1</a><span aria-hidden="true">·</span><a href="#bloodstream-infection" class="reference-number" aria-label="2. Journal of Forensic Medicine">2</a><span aria-hidden="true">·</span><a href="#postmortem-heart-weight" class="reference-number" aria-label="3. Forensic Science International">3</a></div></div>
           </li></ol></section></div></div></main>
-  <div class="whale-follower" aria-hidden="true" hidden><img src="./assets/swimming-whale.svg" width="112" height="52" alt=""></div>
 </body>
 </html>
