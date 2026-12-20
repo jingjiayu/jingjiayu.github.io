@@ -32352,6 +32352,196 @@ for(const [pmid,fields] of Object.entries(translations)){
     paper.supplementVerification=previous.supplementVerification;
    }
    window.CANDIDATE_CONTENT_SUMMARIES=window.CANDIDATE_CONTENT_SUMMARIES.filter(p=>!['42830015','42830324'].includes(p.pmid));
+   window.NOV23_PAPERS.push(...[
+ {
+  "pmid": "43186029",
+  "doi": "10.1371/journal.pcbi.1015011",
+  "title": "Long-range input to cortical microcircuits shapes EEG-BOLD correlation.",
+  "titleZh": "皮层微环路的长程输入塑造EEG与BOLD信号的相关性",
+  "journal": "PLoS computational biology",
+  "date": "2026-12-14",
+  "dateLabel": "ONLINE",
+  "category": "Structure and computation",
+  "species": [
+   "Human (Homo sapiens)",
+   "Mouse (Mus musculus)"
+  ],
+  "regions": [
+   "Other cerebral cortex"
+  ],
+  "behaviors": [],
+  "methods": [
+   "Computational modeling and analysis",
+   "Electrophysiological recording",
+   "MRI and functional neuroimaging"
+  ],
+  "circuit": "Layer 2/3–6 E/PV/SOM/VIP microcircuit populations receiving lateral, modulatory and thalamic inputs.",
+  "circuitZh": "接受侧向、调制及丘脑输入的L2/3–6兴奋性与PV/SOM/VIP群体微环路",
+  "methodsText": "正式版将17群体的连接概率、强度及细胞比例和Allen鼠细胞F-I约束结合，以神经群体模型生成PSP与放电率，再由加权突触活动和Balloon–Windkessel模型得到模拟EEG/BOLD。比较恒定与时变三类输入，并分析72名成人20分钟闭眼静息EEG-fMRI；猕猴仅作为既有文献模式的模拟比较，不是本研究新增动物实验。",
+  "finding": "在固定连接及参数下，输入改变群体工作点及共振频谱，使alpha–BOLD相关符号随输入区域变化。时变共同输入增强两种读出的相关幅度；模型对相关符号的机制解释不同于对共同输入造成相关强度的解释。自有实验只比较alpha–BOLD；gamma及LFP关系主要参照独立文献，不称全链条在人群中验证。",
+  "novelty": "以可解释的分层、细胞型约束模型连接微环路与多模态宏观读出。模型保持连接、时间常数和增益固定，只检验该参数化下的输入作用；未包含NMDA、短时可塑性和抑制细胞直接血管作用，EEG/LFP前向模型不含完整形态。鼠参数到人类及既有猕猴模式的跨物种抽象只支持定性机制，不是逐个体定量预测或行为因果。",
+  "id": "43186029",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43186029/",
+  "source": "curated",
+  "subregions": [],
+  "reviewStatus": "full",
+  "reviewLevel": "full",
+  "verifiedOn": "2026-12-19",
+  "reviewSource": "https://doi.org/10.1371/journal.pcbi.1015011",
+  "reviewNote": "正式XML Results/Discussion/Methods、图2–6图注及表1–2定向核对；非独立复算。",
+  "reviewSources": [
+   {
+    "label": "PubMed",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/43186029/"
+   },
+   {
+    "label": "正式发表正文",
+    "url": "https://doi.org/10.1371/journal.pcbi.1015011"
+   }
+  ],
+  "mainTextVerification": {
+   "status": "targeted_reviewed",
+   "source": "https://doi.org/10.1371/journal.pcbi.1015011",
+   "scope": "正式XML Results/Discussion/Methods、图2–6图注及表1–2定向核对；非独立复算。",
+   "checkedOn": "2026-12-19"
+  },
+  "supplementVerification": {
+   "status": "pending",
+   "note": "XML列11件Supporting information；只读到嵌入图注，未逐件阅读原附件。",
+   "files": [],
+   "checkedOn": "2026-12-19"
+  }
+ },
+ {
+  "pmid": "43187729",
+  "doi": "10.1038/s41592-026-03354-w",
+  "title": "HBMAP: Bayesian inference of neural circuits from barcoded projection mapping.",
+  "titleZh": "HBMAP：由条码投射图谱进行神经环路的贝叶斯推断",
+  "journal": "Nature methods",
+  "date": "2026-12-14",
+  "dateLabel": "ONLINE",
+  "category": "Structure and computation",
+  "species": [
+   "Mouse (Mus musculus)"
+  ],
+  "regions": [
+   "Other cerebral cortex",
+   "Thalamus",
+   "Basal ganglia / striatum",
+   "Amygdala",
+   "Prefrontal cortex (PFC)",
+   "Midbrain"
+  ],
+  "behaviors": [],
+  "methods": [
+   "Computational modeling and analysis",
+   "Neuroanatomical tract-tracing techniques"
+  ],
+  "circuit": "Mouse V1 projections to AL, LM, PM and other visual areas; auditory cortical multi-target projection motifs.",
+  "circuitZh": "小鼠V1至AL、LM、PM等视觉区及听皮层多靶区投射模式",
+  "methodsText": "以层级Dirichlet–multinomial混合模型分析既有条码计数；视觉数据553个神经元来自4脑，听觉数据6391个神经元来自3脑。MCMC联合估计投射模式、跨脑丰度及不确定性；不新增动物实验，亦不独立复算原数据。",
+  "finding": "分析识别V1至AL的专向投射，以及LM/AL/PM三分叉模式；部分传统聚类结论随跨脑变异和不确定性处理而改变。听皮层两种实验平台的模式丰度和分配置信度不同，但整体距离区间重叠，不能认定平台造成差异。",
+  "novelty": "将原始计数、脑间异质性与聚类不确定性统一，报告明确投射新分析结果。仅有4脑/3脑，平台与动物混杂；靶区选择、相对组成和阈值影响模式，条码比例非直接突触效能。结论不能外推行为因果。主文EFDR公式的分母写法与常见定义不同，未读附件/代码核实，保留待确认，不代作者修正。",
+  "id": "43187729",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43187729/",
+  "source": "curated",
+  "subregions": [],
+  "reviewStatus": "full",
+  "reviewLevel": "full",
+  "verifiedOn": "2026-12-19",
+  "reviewSource": "https://doi.org/10.1038/s41592-026-03354-w",
+  "reviewNote": "全部Results/Methods/Discussion及主图2–6图注；未逐幅核对主图原图、扩展图和附件，未复算。",
+  "reviewSources": [
+   {
+    "label": "PubMed",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/43187729/"
+   },
+   {
+    "label": "正式发表正文",
+    "url": "https://doi.org/10.1038/s41592-026-03354-w"
+   }
+  ],
+  "mainTextVerification": {
+   "status": "targeted_reviewed",
+   "source": "https://doi.org/10.1038/s41592-026-03354-w",
+   "scope": "全部Results/Methods/Discussion及主图2–6图注；未逐幅核对主图原图、扩展图和附件，未复算。",
+   "checkedOn": "2026-12-19"
+  },
+  "supplementVerification": {
+   "status": "pending",
+   "note": "已确认3个独立附件链接，未阅读附件原件。",
+   "files": [],
+   "checkedOn": "2026-12-19"
+  }
+ },
+ {
+  "pmid": "43206916",
+  "doi": "10.1186/s12916-026-05265-1",
+  "title": "Cannabinoid-dependent depotentiation remodels habenula synaptic homeostasis during chronic stress and prevents depression-like behaviors in stressed mice.",
+  "titleZh": "内源性大麻素依赖的去增强在慢性应激中重塑缰核突触稳态并预防小鼠抑郁样行为",
+  "journal": "BMC medicine",
+  "date": "2026-09-28",
+  "dateLabel": "ONLINE",
+  "category": "Emotion and social behavior",
+  "species": [
+   "Mouse (Mus musculus)"
+  ],
+  "regions": [
+   "Hypothalamus",
+   "Epithalamus",
+   "Basal ganglia / striatum"
+  ],
+  "behaviors": [
+   "Affective and defensive behavior"
+  ],
+  "methods": [
+   "Electrophysiological recording",
+   "Optogenetics",
+   "Optical recording of neural activity",
+   "Pharmacological perturbation",
+   "Histology and structural imaging",
+   "Genetic and molecular methods",
+   "Computational modeling and analysis",
+   "Behavioral assays"
+  ],
+  "circuit": "LH → LHb excitatory synapses with endocannabinoid-dependent depotentiation; EP/LPO → LHb comparisons.",
+  "circuitZh": "内源性大麻素依赖去增强的外侧下丘脑→外侧缰核兴奋性突触，比较EP/LPO→LHb输入",
+  "methodsText": "雄性小鼠应激不同阶段的脑片全细胞记录、通路定义的刺激和体内生化传感器记录，结合局部药理、组织学、蛋白及既有bulk/snRNA-seq再分析。强迫游泳、蔗糖偏好与旷场为行为读出；双变量现象模型拟合突触变化，不能当细胞级机制模型。",
+  "finding": "慢性应激逐渐削弱LH→LHb去增强能力，EP输入抑制机制不同。通路中相关信号合成下降，及时重复干预可维持去增强和部分行为指标；晚期单次刺激不能同样逆转。局部药理与全身处理不等于仅该通路的必要性证据。",
+  "novelty": "以时序、输入比较和干预联结突触稳态与应激适应。仅雄鼠；抑制电流记录条件灵敏度有限；多项电生理以细胞计数而每组仅2–3鼠，需注意嵌套独立性；行为未验证振荡模型；人类治疗效力未检验。结果写药理在每日应激后实施，方法部分写应激前；刺激时长亦有30分钟与45分钟含休息表述差异，保留待附件核对。",
+  "id": "43206916",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43206916/",
+  "source": "curated",
+  "subregions": [],
+  "reviewStatus": "full",
+  "reviewLevel": "full",
+  "verifiedOn": "2026-12-20",
+  "reviewSource": "https://doi.org/10.1186/s12916-026-05265-1",
+  "reviewNote": "全部Methods/Results/Discussion/Conclusions及主图1–6图注；未逐幅审计原图和独立附件、未重算统计。",
+  "reviewSources": [
+   {
+    "label": "PubMed",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/43206916/"
+   },
+   {
+    "label": "正式发表正文",
+    "url": "https://doi.org/10.1186/s12916-026-05265-1"
+   }
+  ],
+  "mainTextVerification": {
+   "status": "targeted_reviewed",
+   "source": "https://doi.org/10.1186/s12916-026-05265-1",
+   "scope": "全部Methods/Results/Discussion/Conclusions及主图1–6图注；未逐幅审计原图和独立附件、未重算统计。",
+   "checkedOn": "2026-12-20"
+  },
+  "supplementVerification": {
+   "status": "pending",
+   "note": "已确认3个独立附件链接，未阅读附件原件。",
+   "files": [],
+   "checkedOn": "2026-12-20"
+  }
+ }
+]);
    window.NOV23_ADDITIONS=(window.NOV23_PAPERS||[]).filter(p=>!window.CIRCUIT_PAPERS.some(q=>q.pmid===p.pmid||q.doi?.toLowerCase()===p.doi.toLowerCase()));
    window.CIRCUIT_PAPERS.push(...window.NOV23_ADDITIONS);
    for(const r of window.NOV23_STOCK||[]){
