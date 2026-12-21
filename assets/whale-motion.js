@@ -8,7 +8,7 @@
  const {sin,cos,abs,min,max,PI,atan2,hypot,floor,round}=Math, TAU=2*PI;
  const clamp=(x,lo,hi)=>max(lo,min(hi,x)),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
  let w,h,dpr,small,dark,scale,L,count,atlas,t=0,acc=0,last=0,frame=0,dirty=true,resize=true;
- let pointer=null,goal=null,angle=0,px,py,stamp=-10,remaining=0,route=0,action='cruise';
+ let speed=0,pointer=null,goal=null,angle=0,px,py,stamp=-10,remaining=0,route=0,action='cruise';
  const rand=i=>{let r=sin(i*91.547+12.4)*41753.24;return r-floor(r)};
  // A soft distance field is built from actual line fragments, including links.
  // The profile is independently scrollable. All reads happen before painting.
@@ -72,7 +72,7 @@
   canvas.width=round(w*dpr);canvas.height=round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
   small=w<768||!interactive.matches;dark=getComputedStyle(root).colorScheme==='dark';
   scale=small?clamp(w/525,.64,.86):clamp(w/1420,.83,1.18);
-  L=small?min(144,w*.335):min(w*.2,213*scale);
+  L=small?min(144,w*.335):1.3*min(w*.2,213*scale);
   count=small?14:clamp(round(w*h/16800),34,122);
   api.init(w,h,count);
   if(!oldw){
@@ -89,12 +89,13 @@
     if(score<best){best=score;goal={x,y}}
    }
    px=goal.x;py=goal.y;angle=px>w*.64?PI:0;
-   goal={x:px+cos(angle)*L*.72,y:py};remaining=2.7;
+   goal={x:px+cos(angle)*L*.72,y:py};remaining=small?2.7:5;
   }
  }
  // Derived from the original whale-motion.js offset search, normalized speed
  // and shortest signed turn. The old portrait docking state becomes a patrol.
- const turnSpeed=PI*.92,swimSpeed=135,restDelay=.44;
+ // One distance-based speed curve for both free swimming and pursuit.
+ const turnSpeed=PI*.36,cruiseSpeed=38*.70,swimSpeed=135*.70,restDelay=.44;
  function target(resting){
   let best=Infinity,choice;
   const margin=min(w*.44,L*.54);
@@ -145,7 +146,7 @@
    action=resting?'rest':'follow';
   }else{
    if(!goal||action!=='cruise'||remaining<=0||hypot(goal.x-px,goal.y-py)<L*.3){
-    goal=patrol();remaining=8.7;
+    goal=patrol();remaining=1.7+1.25*hypot(goal.x-px,goal.y-py)/(cruiseSpeed*scale);
    }
    action='cruise';
   }
@@ -164,17 +165,22 @@
   }
   if(resting&&d<8)desired=atan2(pointer.y-py,pointer.x-px);
   const turn=atan2(sin(desired-angle),cos(desired-angle));
-  const maxTurn=turnSpeed*dt*(follow?1:.56);
-  angle+=clamp(turn,-maxTurn,maxTurn);
-  const pace=follow?min(swimSpeed*scale,d*2.65):scale*(small?29:38)*(1+.16*sin(t*.8));
-  // Ease into the offset rather than circling it at close range.
-  if(follow && d<L*.30){
-   const fraction=min(1,dt*2.65,pace*dt/max(.001,d));
-   px+=dx*fraction;py+=dy*fraction;return;
-  }
+  const maxTurn=turnSpeed*dt;
+  angle+=clamp(turn*(1-Math.exp(-4*dt)),-maxTurn,maxTurn);
+  // Normal patrol legs are about 1.65 body lengths. Only distant goals
+  // need a longer stride, with no change of gear on pointer entry or exit.
+  const reach=smooth((d/L-1.8)/1.4);
+  const targetSpeed=cruiseSpeed+(swimSpeed-cruiseSpeed)*reach;
+  speed+=(targetSpeed-speed)*(1-Math.exp(-1.7*dt));
+  const pace=scale*speed;
   const step=min(d,pace*dt)*max(.12,cos(turn*.67));
-  px=clamp(px+cos(angle)*step,L*.48,w-L*.48);
-  py=clamp(py+sin(angle)*step,L*.25,h-L*.25);
+  // Blend onto the final approach without a speed jump at the resting radius.
+  const blend=follow?smooth((.40-d/L)/.22):0;
+  const fraction=min(1,dt*1.85,pace*dt/max(.001,d));
+  px+=(1-blend)*cos(angle)*step+blend*dx*fraction;
+  py+=(1-blend)*sin(angle)*step+blend*dy*fraction;
+  px=clamp(px,L*.54,w-L*.54);
+  py=clamp(py,L*.275,h-L*.275);
  }
  function opacity(x,y,hero){
   const blocked=min(1,cover(x,y));
@@ -192,6 +198,18 @@
   const cells=new Uint8Array(memory,ptr,108*108);
   const ox=x-53.5*4*s,oy=y-53.5*6*s;
   for(let i=0;i<cells.length;i++)if(cells[i])ink(cells[i],ox+i%108*4*s,oy+floor(i/108)*6*s,s,hero);
+ }
+ // Keep the complete silhouette inside both turns. The tangent of each loop
+ // supplies the heading, so the fish never swims against a clamped position.
+ function greenLoop(lower,size,time){
+  const pad=size*scale*.81+10;
+  const insetX=max(.09*w,pad),insetY=min(.48*h,max(.09*h,pad));
+  const rx=(w-insetX*2)*.36,ry=min(.117*h,(h-2*insetY)*.32);
+  const cx=lower?w-insetX-rx:insetX+rx;
+  const cy=lower?h-insetY-ry:insetY+ry;
+  const a=lower?time*.101+.76:time*.119-.31;
+  const sign=lower?1:-1;
+  return [cx+rx*sin(a),cy+sign*ry*cos(a),atan2(-sign*ry*sin(a),rx*cos(a))];
  }
  function ecosystem(ptr){
   let cols=min(440,Math.ceil(w/(6*scale))),rows=small?24:31,s=w/cols/4;
@@ -218,6 +236,11 @@
   schools.push(small?[2,.42,.56,76,.18]:[1,.48,.565,206,.155]);
   for(let i=0;i<schools.length;i++){
     let [id,u,v,size,f]=schools[i],phase=t*f+i*1.44;
+    if(!small && (i===0 || i===4)){
+     const [x,y,dir]=greenLoop(i===0,size,t);
+     animal(api.creature(id,size,t*2.6+i,dir,.62*sin(phase*2)),x,y,scale);
+     continue;
+    }
     let x=w*(u+.155*(sin(phase)-sin(i*1.44))),y=h*(v+.063*(sin(phase*1.4)-sin(i*2.016)));
     y=clamp(y,scale*size*.26,h-scale*size*.26);
     let margin=size*scale*.43;
