@@ -903,6 +903,263 @@ for(const [pmid,fields] of Object.entries(translations)){
   }
  }
 ]);
+   window.NOV23_PAPERS.push(...[
+ {
+  "pmid": "43206493",
+  "doi": "10.1038/s42003-026-10894-6",
+  "title": "Reconfiguration of prefrontal-striatal-hippocampal networks during rule-based category learning in rats.",
+  "titleZh": "大鼠规则类别学习过程中前额叶—纹状体—海马网络的重构",
+  "journal": "Communications biology",
+  "date": "2026-09-08",
+  "dateLabel": "ONLINE",
+  "category": "Decision-making and reward",
+  "species": [
+   "Rat (Rattus norvegicus)"
+  ],
+  "regions": [
+   "Prefrontal cortex (PFC)",
+   "Basal ganglia / striatum",
+   "Hippocampal formation"
+  ],
+  "behaviors": [
+   "Learning and memory",
+   "Decision-making and reward",
+   "Sensory processing"
+  ],
+  "methods": [
+   "Electrophysiological recording",
+   "Behavioral assays",
+   "Histology and structural imaging",
+   "Computational modeling and analysis"
+  ],
+  "circuit": "Learning-dependent functional interactions among rat mPFC (PL/ACC), DMS and dorsal hippocampus (mainly CA1).",
+  "circuitZh": "大鼠mPFC（PL/ACC）、DMS与背侧海马（主要CA1）之间随学习变化的功能相互作用",
+  "methodsText": "9只Long–Evans大鼠（3雌）完成触屏视觉分类，按每5节划分早/中/晚期。多脑区四极电极记录单元与LFP，结合组织定位、类别调谐、交叉验证回归和SVM及theta频段Granger分析。SVM合并不同训练节的神经元并抽取50个单元，属于伪群体分析，不是50个同时记录单元的噪声相关研究。",
+  "finding": "mPFC类别选择性较早出现；DMS与背侧海马的选择性随学习增强，并在选择前达峰。theta预测依赖从早期DMS–mPFC较强，转向中期mPFC–海马和后期海马–DMS较强。三地均有刺激、选择及混合选择性单元。这里的方向是Granger统计预测方向，并非单突触轴向连接或干预因果。",
+  "novelty": "在学习进程中联合比较三脑区单元与群体节律。只有9鼠、部分训练节缺失；方法将神经元/LFP视为独立观察，需警惕动物内嵌套；无通路操纵或信息传递必要性验证。正文总单元2391与分区1233+646+560合计不符，CTI印刷公式符号与常见定义及0–1叙述需附件/代码确认，均保留疑点，不替作者修正；未独立复算。",
+  "id": "43206493",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43206493/",
+  "source": "curated",
+  "subregions": [],
+  "reviewStatus": "full",
+  "reviewLevel": "full",
+  "verifiedOn": "2026-12-21",
+  "reviewSource": "https://doi.org/10.1038/s42003-026-10894-6",
+  "reviewNote": "实际读正式出版页全部Results、Discussion、Materials and methods、Conclusions，图1–8图注及8幅出版PNG；未审计原始数据或复算。",
+  "reviewSources": [
+   {
+    "label": "PubMed",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/43206493/"
+   },
+   {
+    "label": "正式发表正文",
+    "url": "https://doi.org/10.1038/s42003-026-10894-6"
+   }
+  ],
+  "mainTextVerification": {
+   "status": "targeted_reviewed",
+   "source": "https://doi.org/10.1038/s42003-026-10894-6",
+   "scope": "实际读正式出版页全部Results、Discussion、Materials and methods、Conclusions，图1–8图注及8幅出版PNG；未审计原始数据或复算。",
+   "checkedOn": "2026-12-21"
+  },
+  "supplementVerification": {
+ "status": "partial_reviewed",
+ "note": "已核对附件3说明及附件4的9只大鼠分节次数据。三个脑区单元数加总1233+646+560=2439，与正文总数2391不符，未据此更改原文。附件1、2、5仅取得文件，尚未读完。",
+ "files": [
+  {
+   "name": "Transparent Peer Review file (download PDF )",
+   "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-026-10894-6/MediaObjects/42003_2026_10894_MOESM1_ESM.pdf",
+   "status": "pending"
+  },
+  {
+   "name": "Supplemental Information (download PDF )",
+   "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-026-10894-6/MediaObjects/42003_2026_10894_MOESM2_ESM.pdf",
+   "status": "pending"
+  },
+  {
+   "name": "Description of Additional Supplementary files (download DOCX )",
+   "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-026-10894-6/MediaObjects/42003_2026_10894_MOESM3_ESM.docx",
+   "status": "reviewed"
+  },
+  {
+   "name": "Supplemental Data 1 (download XLSX )",
+   "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-026-10894-6/MediaObjects/42003_2026_10894_MOESM4_ESM.xlsx",
+   "status": "reviewed"
+  },
+  {
+   "name": "Reporting Summary (download PDF )",
+   "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-026-10894-6/MediaObjects/42003_2026_10894_MOESM5_ESM.pdf",
+   "status": "pending"
+  }
+ ],
+ "checkedOn": "2026-12-22"
+}
+ }
+]);
+   window.NOV23_PAPERS.push(...[
+ {
+  "pmid": "43080106",
+  "doi": "10.1002/advs.78873",
+  "title": "The Critical Behavior of Brain Activity Across Mammalian Species.",
+  "titleZh": "不同哺乳动物物种脑活动的临界行为",
+  "journal": "Advanced science (Weinheim, Baden-Wurttemberg, Germany)",
+  "date": "2026-11-24",
+  "dateLabel": "ONLINE",
+  "category": "Structure and computation",
+  "species": [
+   "Mouse (Mus musculus)",
+   "Rat (Rattus norvegicus)",
+   "Macaque (Macaca spp.)",
+   "Human (Homo sapiens)",
+   "Bat (Chiroptera)",
+   "Cat (Felis catus)",
+   "Pig (Sus scrofa)",
+   "Chimpanzee (Pan troglodytes)"
+  ],
+  "regions": [
+   "Other / distributed networks"
+  ],
+  "behaviors": [],
+  "methods": [
+   "MRI and functional neuroimaging",
+   "Computational modeling and analysis"
+  ],
+  "circuit": "Long-range connections in mammalian whole-brain networks constrained by diffusion MRI.",
+  "circuitZh": "扩散磁共振结构连接组约束下的哺乳动物全脑网络及其长程连接",
+  "methodsText": "复用196只哺乳动物的离体扩散MRI连接组，每脑划分200个节点。用二态自旋模型和Hopf振荡模型估计临界响应与同步动态，比较网络重连和逐步删除最长连接的影响，以100棵系统发育树校正共同祖先影响。另用小鼠、猕猴和人的功能MRI数据比较模型预测。物种标签只列现有分类中可对应的部分。",
+  "finding": "脑体积对数与模型临界热容、易感性及最大亚稳性均呈正相关（r分别为0.30、0.26、0.55）。在不重新优化耦合的条件下，删除最长连接后易感性与热容下降，大脑体积较大的网络下降更明显。",
+  "novelty": "用两种模型比较结构连接对活动状态多样性的约束。删边属于模拟，不是活体干预；临界性是模型假设，不能据此推断认知能力。控制部分模块组织特征后相关减弱。摘要称103种，图5、表2和附件系统发育分析列104个分类单元，口径差异尚未厘清。",
+  "id": "43080106",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43080106/",
+  "source": "curated",
+  "subregions": [],
+  "reviewStatus": "full",
+  "reviewLevel": "full",
+  "verifiedOn": "2026-12-22",
+  "reviewSource": "https://doi.org/10.1002/advs.78873",
+  "reviewNote": "PMC13797377 正式版结果、方法中样本与连接组重建及模型参数、讨论局限，主图1–5原图与图注、表1–3重点核对；未独立复算。",
+  "reviewSources": [
+   {
+    "label": "PubMed",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/43080106/"
+   },
+   {
+    "label": "正式发表正文",
+    "url": "https://doi.org/10.1002/advs.78873"
+   }
+  ],
+  "mainTextVerification": {
+   "status": "targeted_reviewed",
+   "source": "https://doi.org/10.1002/advs.78873",
+   "scope": "PMC13797377 正式版结果、方法中样本与连接组重建及模型参数、讨论局限，主图1–5原图与图注、表1–3重点核对；未独立复算。",
+   "checkedOn": "2026-12-22"
+  },
+  "supplementVerification": {
+ "status": "reviewed",
+ "note": "核对4个附件：补充说明与方法、表S1、图S1–S6，物种名调整表，104行数据及100棵树的叶名和枝长范围。图S6校正脑体积后组间差异不再显著；未复算模型。",
+ "files": [
+  {
+   "name": "ADVS-9999-e78873-s002.csv",
+   "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13797377/supplementaryFiles",
+   "status": "reviewed"
+  },
+  {
+   "name": "ADVS-9999-e78873-s004.pdf",
+   "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13797377/supplementaryFiles",
+   "status": "reviewed"
+  },
+  {
+   "name": "ADVS-9999-e78873-s001.tre",
+   "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13797377/supplementaryFiles",
+   "status": "reviewed"
+  },
+  {
+   "name": "ADVS-9999-e78873-s003.pdf",
+   "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13797377/supplementaryFiles",
+   "status": "reviewed"
+  }
+ ],
+ "checkedOn": "2026-12-22"
+}
+ },
+ {
+  "pmid": "43218618",
+  "doi": "10.1038/s42003-026-10890-w",
+  "title": "A descending cortical-brainstem pathway links emotional state to pain sensitivity.",
+  "titleZh": "连接情绪状态与疼痛敏感性的皮层至脑干下行通路",
+  "journal": "Communications biology",
+  "date": "2026-09-14",
+  "dateLabel": "ONLINE",
+  "category": "Emotion and social behavior",
+  "species": [
+   "Mouse (Mus musculus)"
+  ],
+  "regions": [
+   "Prefrontal cortex (PFC)",
+   "Pons / hindbrain"
+  ],
+  "behaviors": [
+   "Affective and defensive behavior",
+   "Sensory processing"
+  ],
+  "methods": [
+   "Neuroanatomical tract-tracing techniques",
+   "Electrophysiological recording",
+   "Optical recording of neural activity",
+   "Optogenetics",
+   "Chemogenetics",
+   "Behavioral assays",
+   "Histology and structural imaging"
+  ],
+  "circuit": "Excitatory input from medial prefrontal cortex to predominantly glutamatergic parabrachial neurons.",
+  "circuitZh": "内侧前额叶至臂旁核的兴奋性输入，受投射细胞以谷氨酸能神经元为主",
+  "methodsText": "在小鼠中结合解剖示踪、脑片电生理、分子标记和单细胞钙成像，比较伤害刺激和厌恶性声音的响应。分别对投射末梢和受投射细胞进行双向干预，测量高架十字迷宫和旷场探索、机械撤足阈值及热撤足潜伏期。部分细胞分析以动物为随机效应。",
+  "finding": "神经损伤后，前额叶至臂旁核的兴奋性传递增强，受声音激活的细胞比例增大。抑制该投射可减轻厌恶声或损伤伴随的焦虑样表现和机械、热痛敏；激活投射可诱发相似表现。",
+  "novelty": "将非伤害性厌恶刺激与痛敏联系到同一条下行通路。部分下游干预也改变旷场总路程，不能只用中心区时间解释焦虑。未分离各前额叶亚区，不能排除经过纤维影响，亦未厘清侧别和性别差异。",
+  "id": "43218618",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43218618/",
+  "source": "curated",
+  "subregions": [],
+  "reviewStatus": "full",
+  "reviewLevel": "full",
+  "verifiedOn": "2026-12-22",
+  "reviewSource": "https://doi.org/10.1038/s42003-026-10890-w",
+  "reviewNote": "正式出版页突触、分子、成像与行为主要结果，动物、成像和统计方法、讨论局限，图1–6及关键图注；未独立复算。",
+  "reviewSources": [
+   {
+    "label": "PubMed",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/43218618/"
+   },
+   {
+    "label": "正式发表正文",
+    "url": "https://doi.org/10.1038/s42003-026-10890-w"
+   }
+  ],
+  "mainTextVerification": {
+   "status": "targeted_reviewed",
+   "source": "https://doi.org/10.1038/s42003-026-10890-w",
+   "scope": "正式出版页突触、分子、成像与行为主要结果，动物、成像和统计方法、讨论局限，图1–6及关键图注；未独立复算。",
+   "checkedOn": "2026-12-22"
+  },
+  "supplementVerification": {
+ "status": "pending",
+ "files": [
+  {
+   "name": "SUPPLEMENTAL FIGS AND TABLES (download PDF )",
+   "status": "pending",
+   "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-026-10890-w/MediaObjects/42003_2026_10890_MOESM1_ESM.pdf"
+  },
+  {
+   "name": "Reporting Summary (download PDF )",
+   "status": "pending",
+   "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-026-10890-w/MediaObjects/42003_2026_10890_MOESM2_ESM.pdf"
+  }
+ ],
+ "note": "补图与表格、报告清单两份PDF仅确认入口，内容待核对。",
+ "checkedOn": "2026-12-22"
+}
+ }
+]);
    window.NOV23_ADDITIONS=(window.NOV23_PAPERS||[]).filter(p=>!window.CIRCUIT_PAPERS.some(q=>q.pmid===p.pmid||q.doi?.toLowerCase()===p.doi.toLowerCase()));
    window.CIRCUIT_PAPERS.push(...window.NOV23_ADDITIONS);
    for(const r of window.NOV23_STOCK||[]){
