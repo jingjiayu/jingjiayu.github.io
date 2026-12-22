@@ -223,7 +223,16 @@
       const select=$(id),picker=$(id+'-picker'), panel=$(id+'-choices'), summary=$(id+'-summary');
       const papers=[...curated,...candidates];
       const field=facets.find(([key])=>key===id)?.[1];
-      const optionCount=value=>papers.filter(p=>id==='period'?(/^20\d\d$/.test(value)?p.date.startsWith(value):p.date>=ago(Number(value))):id==='journal-tier'?journalTier(p)===value:p[field]?.includes(value)).length;
+      const counts=new Map();
+      if(id!=='period')for(const p of papers){
+        const values=id==='journal-tier'?[journalTier(p)]:new Set(p[field]||[]);
+        for(const v of values)counts.set(v,(counts.get(v)||0)+1);
+      }
+      const optionCount=value=>{
+        if(id!=='period')return counts.get(value)||0;
+        const year=/^20\d\d$/.test(value),cutoff=year?value:ago(Number(value));
+        return papers.filter(p=>year?p.date.startsWith(cutoff):p.date>=cutoff).length;
+      };
       panel.innerHTML=Array.from(select.options).filter(o=>o.value&&o.value!=='all').map(o=>`<label class="facet-option"><input type="checkbox" value="${esc(o.value)}"><span>${esc(o.text)}</span><small>${optionCount(o.value)}</small></label>`).join('');
       panel.addEventListener('change',event=>{
         const box=event.target;
@@ -237,18 +246,13 @@
     }
   }
 
-  function matches(p) {
-    if(favoritesOnly&&!favorites.has(p.pmid))return false;
-    const q=$('query').value.trim().toLocaleLowerCase();
+  const searchCache={en:new WeakMap(),both:new WeakMap()};
+  function searchText(p) {
+    const cache=window.atlasEnglish?.()?searchCache.en:searchCache.both;
+    if(cache.has(p))return cache.get(p);
     const searchable=[p.title,window.displayCircuit(p),...(window.atlasEnglish?.() ? (p.editorialEn ? Object.values(p.editorialEn) : [p.methodsText,p.finding,p.novelty].map(window.atlasTranslate)).concat(p.abstract||window.atlasExcerpts[p.pmid]||'') : []),window.chineseTitle?.(p),p.pmid,p.journal,p.doi,p.circuit,p.methodsText,p.finding,p.novelty,p.category,...p.regions,...(p.subregions||[]),...(p.species||[]),...p.behaviors,...p.methods].join(' ').toLocaleLowerCase();
-    if(q&&!searchable.includes(q))return false;
-    const periods=selected('period');
-    if(periods.length&&!periods.some(v=>/^20\d\d$/.test(v)?p.date.startsWith(v):p.date>=ago(Number(v))))return false;
-    for(const [id,key] of facets) {
-      const wanted=selected(id), values=id==='journal-tier'?[journalTier(p)]:p[key]||[];
-      if(wanted.length&&!wanted.some(v=>values.includes(v)))return false;
-    }
-    return true;
+    cache.set(p,searchable);
+    return searchable;
   }
 
   function card(p,i) {
@@ -270,18 +274,90 @@
         <button type="button" class="save-paper" data-save-pmid="${esc(p.pmid)}" aria-pressed="${favorites.has(p.pmid)}">${favorites.has(p.pmid)?'已收藏':'收藏'}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button></div></div></article>`;
   }
 
-  function render() {
-    const all=[...curated,...candidates],shown=all.filter(matches).sort((a,b)=>$('sort').value==='new'?b.date.localeCompare(a.date):a.date.localeCompare(b.date));
+  const pageSize=50;
+  // Cached HTML may predate this script during a rolling static deployment.
+  if(!$('pagination'))$('explore').insertAdjacentHTML('afterend',
+    '<div class="sr-only" id="page-status" role="status"></div><nav id="pagination" hidden></nav>');
+  const pager=$('pagination');
+  let page=1, shown=[], sharePage=false;
+  const initialPage=typeof location==='undefined'?1:Number(new URLSearchParams(location.search).get('page'));
+
+  function drawPager(last) {
+    const en=window.atlasEnglish?.();
+    pager.hidden=last<2;
+    pager.setAttribute?.('aria-label',en?'Research pages':'文献翻页');
+    if(pager.hidden){pager.innerHTML='';return}
+    const step=(delta,label)=>`<button type="button" class="page-step" data-page="${page+delta}" ${page+delta<1||page+delta>last?'disabled':''}>${label}</button>`;
+    const nearby=[];
+    for(let n=1;n<=last;n++){
+      if(n===1||n===last||Math.abs(n-page)<=1||(page<=4&&n<=5)||(page>=last-3&&n>=last-4))nearby.push(n);
+    }
+    const numbers=nearby.map((n,i)=>{
+      const gap=i&&n-nearby[i-1]>1?'<span aria-hidden="true">…</span>':'';
+      const label=en?'Page '+n:'第 '+n+' 页';
+      return gap+`<button type="button" data-page="${n}" aria-label="${label}" ${n===page?'aria-current="page" disabled':''}>${n}</button>`;
+    }).join('');
+    const options=Array.from({length:last},(_,i)=>`<option value="${i+1}" ${page===i+1?'selected':''}>${i+1} / ${last}</option>`).join('');
+    pager.innerHTML=step(-1,en?'Previous':'上一页')+
+      `<div class="page-numbers">${numbers}</div><div class="page-picker"><select aria-label="${en?'Go to page':'选择页码'}">${options}</select></div>`+
+      step(1,en?'Next':'下一页');
+  }
+
+  function showPage(requested) {
+    const last=Math.max(1,Math.ceil(shown.length/pageSize));
+    page=Number.isInteger(requested)?Math.min(last,Math.max(1,requested)):1;
+    const start=(page-1)*pageSize;
+    $('paper-list').innerHTML=shown.slice(start,start+pageSize).map((p,i)=>card(p,start+i)).join('');
+    window.atlasLocalize?.($('paper-list'));
+    drawPager(last);
+    const en=window.atlasEnglish?.();
+    const total=en?shown.length+(shown.length===1?' study':' studies'):shown.length+' 篇研究';
+    $('page-status').textContent=total+(last<2?'':en?`, page ${page} of ${last}`:`，第 ${page} 页，共 ${last} 页`);
+    // Keep direct page links valid without exposing search terms or local favorites.
+    if(typeof location!=='undefined'&&/^https?:$/.test(location.protocol)){
+      const url=new URL(location.href);
+      if(sharePage&&page>1)url.searchParams.set('page',page);
+      else url.searchParams.delete('page');
+      if(url.href!==location.href)try{history.replaceState(history.state,'',url)}catch{}
+    }
+  }
+  function turnPage(n) {
+    showPage(n);
+    const title=$('explore-title');
+    title.setAttribute?.('tabindex','-1');
+    title.focus?.({preventScroll:true});
+    title.scrollIntoView?.({block:'start',behavior:'instant'});
+  }
+  pager.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-page]');
+    if(button&&!button.disabled)turnPage(Number(button.dataset.page));
+  });
+  pager.addEventListener('change',event=>turnPage(Number(event.target.value)));
+
+  function render(requested=1) {
+    const q=$('query').value.trim().toLocaleLowerCase();
+    const periods=selected('period').map(v=>/^20\d\d$/.test(v)?v:ago(Number(v)));
+    const active=facets.map(([id,key])=>[key,selected(id)]).filter(([,values])=>values.length);
+    const newest=$('sort').value==='new';
+    sharePage=!favoritesOnly&&!q&&!periods.length&&!active.length&&newest;
+    shown=[...curated,...candidates].filter(p=>{
+      if(favoritesOnly&&!favorites.has(p.pmid))return false;
+      if(periods.length&&!periods.some(v=>v.length===4?p.date.startsWith(v):p.date>=v))return false;
+      for(const [key,wanted] of active){
+        const values=key==='journal'?[journalTier(p)]:p[key]||[];
+        if(!wanted.some(v=>values.includes(v)))return false;
+      }
+      return !q||searchText(p).includes(q);
+    }).sort((a,b)=>newest?b.date.localeCompare(a.date):a.date.localeCompare(b.date));
     $('count').textContent=shown.length;
     $('nav-favorites').setAttribute?.('aria-pressed',String(favoritesOnly));
-    $('paper-list').innerHTML=shown.map(card).join('');
     $('empty').hidden=shown.length>0;
-    window.atlasLocalize?.($('paper-list'));
+    showPage(requested);
   }
   function clearFilters() {controls.forEach(c=>{c.value=c.id==='period'?'all':c.id==='sort'?'new':''});facetIds.forEach(syncFacet);closeFacets()}
   function reset() {favoritesOnly=false;clearFilters();render()}
 
-  controls.forEach(c=>c.addEventListener(c.id==='query'?'input':'change',render));
+  controls.forEach(c=>c.addEventListener(c.id==='query'?'input':'change',()=>render()));
   $('reset').addEventListener('click',reset);$('empty-reset').addEventListener('click',reset);
 
   candidates=candidates.filter(p=>!curated.some(c=>c.pmid===p.pmid)&&!(rules.isReviewed(p.pmid)||window.REVIEW_EXCLUDED_IDS?.has(p.pmid)));
@@ -289,13 +365,18 @@
   document.addEventListener?.('click',event=>{
 
     const save=event.target.closest?.('[data-save-pmid]');
-    if(save){const id=save.dataset.savePmid;favorites.has(id)?favorites.delete(id):favorites.add(id);window.ATLAS_FAVORITES=favorites;window.saveAtlasFavorites?.();render();}
+    if(save){const id=save.dataset.savePmid;favorites.has(id)?favorites.delete(id):favorites.add(id);window.ATLAS_FAVORITES=favorites;window.saveAtlasFavorites?.();
+      if(favoritesOnly)render(page);
+      else {
+        save.setAttribute('aria-pressed',String(favorites.has(id)));
+        save.firstChild.nodeValue=window.atlasEnglish?.()?(favorites.has(id)?'Saved':'Save'):(favorites.has(id)?'已收藏':'收藏');
+      }}
     if(event.target.closest?.('#nav-search')){event.preventDefault();favoritesOnly=false;render();$('query').scrollIntoView({block:'center',behavior:'smooth'});$('query').focus({preventScroll:true});}
     if(event.target.closest?.('#nav-favorites')){event.preventDefault();favoritesOnly=!favoritesOnly;clearFilters();render();event.target.closest('#nav-favorites').setAttribute('aria-pressed',String(favoritesOnly));$('paper-list').scrollIntoView({block:'start',behavior:'smooth'});}
   });
   window.addEventListener?.('atlas-language',()=>{
     const open=Array.from($('paper-list').querySelectorAll('details[open]'),d=>[d.closest('article').querySelector('[data-save-pmid]').dataset.savePmid,d.className]);
-    facetIds.forEach(syncFacet);render();
+    facetIds.forEach(syncFacet);render(page);
     for(const [id,cls] of open){
       const card=$('paper-list').querySelector('[data-save-pmid="'+id+'"]')?.closest('article');
       const details=card&&Array.from(card.querySelectorAll('details')).find(d=>d.className===cls);
@@ -317,7 +398,7 @@
       opener.setAttribute('aria-expanded',String(open));
       $('filter-shade').hidden=!open;
       document.body.classList.toggle('drawer-open',open);
-      for(const el of document.querySelectorAll('.topbar,.masthead,.results,.footer,[data-page-jump]'))el.inert=open;
+      for(const el of document.querySelectorAll('.topbar,.masthead,.results,#pagination,.footer,[data-page-jump]'))el.inert=open;
       if(open){
         filters.setAttribute('role','dialog');filters.setAttribute('aria-modal','true');
         $('close-filters').focus();
@@ -342,6 +423,6 @@
     $('list-view').onclick=()=>view(false);
 
   }
-  fillFilters();render();
+  fillFilters();render(initialPage);
 
 })();

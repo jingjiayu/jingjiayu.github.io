@@ -347,3 +347,27 @@ html:not([lang=en]) .criteria-en{display:none}
 @media(min-width:621px) and (max-width:940px){
  .intro .hero-description{min-height:82px}
 }
+
+/* Centre pagination across the atlas, independently of the filter column. */
+.catalog:has(~ #pagination:not([hidden])){padding-bottom:0}
+#pagination:not([hidden]),.page-numbers{display:flex;align-items:center;justify-content:center;gap:6px}
+#pagination{padding:32px 0 48px;color:var(--muted);font-size:.9375rem;font-variant-numeric:tabular-nums}
+#pagination button,.page-picker select{
+  min-width:40px;height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px;
+  background:var(--surface);color:var(--accent);font-weight:600;line-height:1;cursor:pointer;
+}
+#pagination .page-step{padding:0 15px;font-size:.875rem}
+#pagination button:not(:disabled):hover,.page-picker select:hover{background:var(--accent-soft);border-color:var(--accent)}
+#pagination button:disabled{color:var(--muted);cursor:default;background:transparent;opacity:.6}
+#pagination [aria-current=page]:disabled{color:var(--button-text);background:var(--accent);border-color:var(--accent);opacity:1}
+.page-numbers span{padding:0 5px}
+.page-picker{display:none;position:relative}
+.page-picker select{appearance:none;padding:0 32px 0 13px;min-width:104px;text-align:center;font-size:1rem}
+.page-picker::after{content:"";position:absolute;right:14px;top:calc(50% - 6px);width:7px;height:7px;color:var(--accent);border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+@media(max-width:620px){
+  #pagination:not([hidden]){padding:26px 0 48px;gap:8px;flex-wrap:wrap}
+  #pagination .page-step{min-width:78px;padding:0 10px;height:44px}
+  .page-numbers{display:none}
+  .page-picker{display:block}
+  .page-picker select{height:44px}
+}
