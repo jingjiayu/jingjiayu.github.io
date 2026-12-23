@@ -18,10 +18,11 @@
     }
   </script>
   <script src="./theme.js"></script>
-  <link rel="preload" as="script" href="./priority-reviewed.js">
+  <link rel="stylesheet" href="./styles.css">
+  <!-- Inert source order used by the offline export, release checks and data compiler. -->
+  <template id="offline-scripts">
   <script defer src="./english.js"></script>
   <script defer src="./language.js"></script>
-  <link rel="stylesheet" href="./styles.css">
   <script defer src="./pubmed.js"></script>
   <script defer src="./reviewed.js"></script>
   <script defer src="./abstract-reviewed.js"></script>
@@ -63,12 +64,37 @@
   <script defer src="./historical-2020-2025.js"></script>
   <script defer src="./priority-reviewed.js"></script>
   <script defer src="./app.js"></script>
+  </template>
+  <!-- Start online scripts -->
+  <script src="./pubmed.js" defer></script>
+  <script src="./catalog-meta.js" defer></script>
+  <script src="./language.js" defer></script>
+  <script src="./catalog.js" defer></script>
+  <script src="./app.js?v=pages1" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const list = document.getElementById('paper-list');
+      if (!list.querySelector('.index-loading') || list.hasAttribute('aria-busy')) return;
+      const error = document.createElement('div');
+      error.className = 'load-error';
+      error.setAttribute('role', 'alert');
+      error.textContent = '文献加载失败 / Unable to load studies';
+      const retry = document.createElement('button');
+      retry.textContent = '重试 / Retry';
+      retry.onclick = () => location.reload();
+      error.append(retry);
+      list.replaceChildren(error);
+    });
+  </script>
+  <!-- End online scripts -->
 <style>
 #paper-list > .index-loading{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:164px;box-sizing:border-box;font:500 14px/1.4 system-ui,sans-serif;color:var(--muted,currentColor);pointer-events:none}
 .index-loading svg{width:32px;height:32px;color:var(--accent,var(--blue,currentColor));animation:atlas-loading 1.3s linear infinite}
 @keyframes atlas-loading{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.index-loading svg{animation:none}}
 @media(scripting:enabled){#paper-list > .index-loading ~ article{display:none}}
+#paper-list > .load-error{grid-column:1/-1;text-align:center;margin:40px 0;color:var(--muted)}
+#paper-list .load-error button{margin:12px auto;padding:10px 20px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 </style>
 </head>
 <body class="library-page">

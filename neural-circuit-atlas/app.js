@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const store=window.atlasStore;
   const rules=window.PUBMED_RULES;
   const curated = (window.CIRCUIT_PAPERS || []).filter(p => rules.articleUrl(p.pmid));
   const normalize = entry => {const inferred=entry.source==='live'?window.classifyCandidateTaxonomy(entry):entry;const p=entry.source==='live'&&window.applyCandidateContent?window.applyCandidateContent(inferred):inferred;return ({...p, species:window.atlasSpeciesTags(p), category:window.TOPIC_LABELS[p.category]||p.category, subregions:p.subregions||p.regions||[], regions:window.classifyRegions({...p,regions:p.subregions||p.regions||[]})});};
@@ -216,21 +217,22 @@
   }
   function fillFilters() {
     for(const [id] of facets) {
-      const labels=id==='journal-tier'?journalTiers:id==='region'?window.REGION_TAXONOMY:id==='species'?window.atlasSpeciesOptions():id==='behavior'?window.ATLAS_TAXONOMY.behaviors:window.ATLAS_TAXONOMY.methods;
+      const labels=store?.meta.labels[id] || (id==='journal-tier'?journalTiers:id==='region'?window.REGION_TAXONOMY:id==='species'?window.atlasSpeciesOptions():id==='behavior'?window.ATLAS_TAXONOMY.behaviors:window.ATLAS_TAXONOMY.methods);
       labels.forEach(label=>$(id).add(new Option(label,label)));
     }
     for(const id of facetIds) {
       const select=$(id),picker=$(id+'-picker'), panel=$(id+'-choices'), summary=$(id+'-summary');
       const papers=[...curated,...candidates];
       const field=facets.find(([key])=>key===id)?.[1];
-      const counts=new Map();
-      if(id!=='period')for(const p of papers){
+      const counts=new Map(store?.meta.counts[id]);
+      if(!store&&id!=='period')for(const p of papers){
         const values=id==='journal-tier'?[journalTier(p)]:new Set(p[field]||[]);
         for(const v of values)counts.set(v,(counts.get(v)||0)+1);
       }
       const optionCount=value=>{
         if(id!=='period')return counts.get(value)||0;
         const year=/^20\d\d$/.test(value),cutoff=year?value:ago(Number(value));
+        if(store)return store.meta.dates.reduce((sum,[date,n])=>sum+((year?date.startsWith(value):date>=cutoff)?n:0),0);
         return papers.filter(p=>year?p.date.startsWith(cutoff):p.date>=cutoff).length;
       };
       panel.innerHTML=Array.from(select.options).filter(o=>o.value&&o.value!=='all').map(o=>`<label class="facet-option"><input type="checkbox" value="${esc(o.value)}"><span>${esc(o.text)}</span><small>${optionCount(o.value)}</small></label>`).join('');
@@ -279,6 +281,8 @@
   if(!$('pagination'))$('explore').insertAdjacentHTML('afterend',
     '<div class="sr-only" id="page-status" role="status"></div><nav id="pagination" hidden></nav>');
   const pager=$('pagination');
+  const loadingMarkup=$('paper-list').innerHTML;
+  let request=0;
   let page=1, shown=[], sharePage=false;
   const initialPage=typeof location==='undefined'?1:Number(new URLSearchParams(location.search).get('page'));
 
@@ -304,14 +308,22 @@
   }
 
   function showPage(requested) {
-    const last=Math.max(1,Math.ceil(shown.length/pageSize));
+    if(store)return render(requested);
+    const n=Math.max(1,Math.min(requested,Math.ceil(shown.length/pageSize)));
+    paint(n,shown.length,shown.slice((n-1)*pageSize,n*pageSize));
+  }
+  function paint(requested,size,rows) {
+    const last=Math.max(1,Math.ceil(size/pageSize));
     page=Number.isInteger(requested)?Math.min(last,Math.max(1,requested)):1;
     const start=(page-1)*pageSize;
-    $('paper-list').innerHTML=shown.slice(start,start+pageSize).map((p,i)=>card(p,start+i)).join('');
+    $('count').textContent=size;
+    $('empty').hidden=size>0;
+    $('paper-list').removeAttribute?.('aria-busy');
+    $('paper-list').innerHTML=rows.map((p,i)=>card(p,start+i)).join('');
     window.atlasLocalize?.($('paper-list'));
     drawPager(last);
     const en=window.atlasEnglish?.();
-    const total=en?shown.length+(shown.length===1?' study':' studies'):shown.length+' 篇研究';
+    const total=en?size+(size===1?' study':' studies'):size+' 篇研究';
     $('page-status').textContent=total+(last<2?'':en?`, page ${page} of ${last}`:`，第 ${page} 页，共 ${last} 页`);
     // Keep direct page links valid without exposing search terms or local favorites.
     if(typeof location!=='undefined'&&/^https?:$/.test(location.protocol)){
@@ -334,12 +346,38 @@
   });
   pager.addEventListener('change',event=>turnPage(Number(event.target.value)));
 
+  async function loadPage(criteria,requested) {
+    const id=++request, list=$('paper-list');
+    list.setAttribute('aria-busy','true');
+    list.innerHTML=loadingMarkup;
+    $('empty').hidden=true;
+    pager.hidden=true;
+    $('count').textContent=sharePage?store.meta.total:'…';
+    $('page-status').textContent='Loading';
+    try {
+      const result=await store.read(criteria,requested,()=>id===request);
+      if(id!==request)return;
+      paint(result.page,result.total,result.rows);
+      return true;
+    } catch(error){
+      if(id!==request)return;
+      list.removeAttribute('aria-busy');
+      const en=window.atlasEnglish?.();
+      const message=en?'Unable to load studies. Please retry or refresh this page.':'文献加载失败，请重试或刷新页面。';
+      $('page-status').textContent=message;
+      list.innerHTML=`<div class="load-error" role="alert">${message}<button type="button">${en?'Retry':'重试'}</button></div>`;
+      list.querySelector('button').onclick=()=>render(requested);
+    }
+  }
+
   function render(requested=1) {
     const q=$('query').value.trim().toLocaleLowerCase();
     const periods=selected('period').map(v=>/^20\d\d$/.test(v)?v:ago(Number(v)));
     const active=facets.map(([id,key])=>[key,selected(id)]).filter(([,values])=>values.length);
     const newest=$('sort').value==='new';
     sharePage=!favoritesOnly&&!q&&!periods.length&&!active.length&&newest;
+    $('nav-favorites').setAttribute?.('aria-pressed',String(favoritesOnly));
+    if(store)return loadPage({q,periods,active,newest,saved:favoritesOnly?favorites:null,en:!!window.atlasEnglish?.()},requested);
     shown=[...curated,...candidates].filter(p=>{
       if(favoritesOnly&&!favorites.has(p.pmid))return false;
       if(periods.length&&!periods.some(v=>v.length===4?p.date.startsWith(v):p.date>=v))return false;
@@ -349,9 +387,6 @@
       }
       return !q||searchText(p).includes(q);
     }).sort((a,b)=>newest?b.date.localeCompare(a.date):a.date.localeCompare(b.date));
-    $('count').textContent=shown.length;
-    $('nav-favorites').setAttribute?.('aria-pressed',String(favoritesOnly));
-    $('empty').hidden=shown.length>0;
     showPage(requested);
   }
   function clearFilters() {controls.forEach(c=>{c.value=c.id==='period'?'all':c.id==='sort'?'new':''});facetIds.forEach(syncFacet);closeFacets()}
@@ -374,9 +409,10 @@
     if(event.target.closest?.('#nav-search')){event.preventDefault();favoritesOnly=false;render();$('query').scrollIntoView({block:'center',behavior:'smooth'});$('query').focus({preventScroll:true});}
     if(event.target.closest?.('#nav-favorites')){event.preventDefault();favoritesOnly=!favoritesOnly;clearFilters();render();event.target.closest('#nav-favorites').setAttribute('aria-pressed',String(favoritesOnly));$('paper-list').scrollIntoView({block:'start',behavior:'smooth'});}
   });
-  window.addEventListener?.('atlas-language',()=>{
+  window.addEventListener?.('atlas-language',async()=>{
     const open=Array.from($('paper-list').querySelectorAll('details[open]'),d=>[d.closest('article').querySelector('[data-save-pmid]').dataset.savePmid,d.className]);
-    facetIds.forEach(syncFacet);render(page);
+    facetIds.forEach(syncFacet);
+    if(store){if(!await render(page))return}else render(page);
     for(const [id,cls] of open){
       const card=$('paper-list').querySelector('[data-save-pmid="'+id+'"]')?.closest('article');
       const details=card&&Array.from(card.querySelectorAll('details')).find(d=>d.className===cls);
@@ -422,6 +458,10 @@
     $('grid-view').onclick=()=>view(true);
     $('list-view').onclick=()=>view(false);
 
+  }
+  if(window.ATLAS_EXPORT){
+    window.ATLAS_EXPORT({papers:[...curated,...candidates],pageSize,facets,journalTier,journalTiers,card,searchText});
+    return;
   }
   fillFilters();render(initialPage);
 
