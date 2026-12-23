@@ -32,7 +32,7 @@ if circuit:
     for name in sorted(files):
         files.update(re.findall(r'(?:src|href)="\./([a-zA-Z0-9.-]+\.(?:js|css|ico|svg|html))', (source/name).read_text()))
     files.update(f for f in tracked if re.fullmatch(r"screening/(?:20\d\d\.json|manifest\.json|all-hits\.csv)", f))
-    files.update(f for f in tracked if re.fullmatch(r"catalog/(?:page-[1-9]\d*|filters|search-(?:en|both))\.json", f))
+    files.update(f for f in tracked if re.fullmatch(r"catalog/(?:page-[1-9]\d*|manifest|filters|search-(?:en|both))\.json", f))
 else:
     files = {f[5:] for f in tracked if f.startswith("dist/")}
     source /= "dist"

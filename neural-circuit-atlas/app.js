@@ -10,6 +10,8 @@
   const $ = id => document.getElementById(id);
   const favorites=window.ATLAS_FAVORITES||new Set();
   let favoritesOnly=typeof location!=='undefined'&&new URLSearchParams(location.search).get('favorites')==='1';
+  // Provisional cards are deliberately separate from both accepted articles and legacy candidates.
+  const provisional=(window.ATLAS_PROVISIONAL||[]).map(normalize);
   const controls = ['query','period','region','species','behavior','method','journal-tier','sort'].map($);
   const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const displayTitle=p=>`<span class="title-en">${esc(plain(p.title))}</span>`+(!window.atlasEnglish?.()&&window.chineseTitle?.(p)?`<span class="title-zh">（${esc(window.chineseTitle(p))}）</span>`:'');
@@ -215,10 +217,12 @@
   function closeFacets(except='') {
     for(const id of facetIds)if(id!==except)$(id+'-picker').open=false;
   }
-  function fillFilters() {
+  function fillFilters(refresh=false) {
     for(const [id] of facets) {
       const labels=store?.meta.labels[id] || (id==='journal-tier'?journalTiers:id==='region'?window.REGION_TAXONOMY:id==='species'?window.atlasSpeciesOptions():id==='behavior'?window.ATLAS_TAXONOMY.behaviors:window.ATLAS_TAXONOMY.methods);
-      labels.forEach(label=>$(id).add(new Option(label,label)));
+      const old=refresh?selected(id):[];
+      if(refresh)$(id).options.length=1;
+      labels.forEach(label=>$(id).add(new Option(label,label,false,old.includes(label))));
     }
     for(const id of facetIds) {
       const select=$(id),picker=$(id+'-picker'), panel=$(id+'-choices'), summary=$(id+'-summary');
@@ -236,6 +240,7 @@
         return papers.filter(p=>year?p.date.startsWith(cutoff):p.date>=cutoff).length;
       };
       panel.innerHTML=Array.from(select.options).filter(o=>o.value&&o.value!=='all').map(o=>`<label class="facet-option"><input type="checkbox" value="${esc(o.value)}"><span>${esc(o.text)}</span><small>${optionCount(o.value)}</small></label>`).join('');
+      if(refresh){syncFacet(id);continue}
       panel.addEventListener('change',event=>{
         const box=event.target;
         if(box.type!=='checkbox')return;
@@ -252,6 +257,12 @@
   function searchText(p) {
     const cache=window.atlasEnglish?.()?searchCache.en:searchCache.both;
     if(cache.has(p))return cache.get(p);
+    if(p.source==='provisional'){
+      const text=[p.title,p.pmid,p.journal,p.doi,p.date,...p.regions,...p.species,...p.behaviors,...p.methods,
+        p.reviewStatus==='needs_review'?'Awaiting evidence 待补证':'Unverified 待核验'].join(' ').toLocaleLowerCase();
+      cache.set(p,text);
+      return text;
+    }
     const searchable=[p.title,window.displayCircuit(p),...(window.atlasEnglish?.() ? (p.editorialEn ? Object.values(p.editorialEn) : [p.methodsText,p.finding,p.novelty].map(window.atlasTranslate)).concat(p.abstract||window.atlasExcerpts[p.pmid]||'') : []),window.chineseTitle?.(p),p.pmid,p.journal,p.doi,p.circuit,p.methodsText,p.finding,p.novelty,p.category,...p.regions,...(p.subregions||[]),...(p.species||[]),...p.behaviors,...p.methods].join(' ').toLocaleLowerCase();
     cache.set(p,searchable);
     return searchable;
@@ -263,17 +274,30 @@
     const chips=values=>values.map(v=>`<span class="tag">${esc(v)}</span>`).join('');
     const live=p.source==='live';
     const species=window.atlasVisibleSpecies(p);
+    if(p.source==='provisional'){
+      const en=window.atlasEnglish?.(),held=p.reviewStatus==='needs_review';
+      const status=held?(en?'Awaiting evidence':'待补证'):(en?'Unverified':'待核验');
+      const flag=en?'Provisional tags':'初步标签';
+      return `<article class="paper-card candidate-card provisional-card"><div class="paper-index">${String(i+1).padStart(2,'0')}</div><div class="paper-body">
+        <div class="paper-meta"><span class="journal">${esc(p.journal)}</span><span class="meta-divider"></span><time datetime="${esc(p.date)}">PubMed ${esc(p.date.replace(/-/g,'.'))}</time><span class="meta-divider"></span><span class="paper-status">${status} · ${flag}</span></div>
+        <h3><span class="title-en">${esc(plain(p.title))}</span></h3>
+        <div class="paper-tags">${journalEvidence(p)}${chips([...p.regions,...species,...p.behaviors,...p.methods])}</div>
+        ${paperBottom(p)}</div></article>`;
+    }
     return `<article class="paper-card ${live?'candidate-card':''}"><div class="paper-index">${String(i+1).padStart(2,'0')}</div><div class="paper-body">
       <div class="paper-meta"><span class="journal">${esc(p.journal)}</span><span class="meta-divider"></span><time datetime="${esc(p.date)}">${esc(p.dateLabel||'首次发表')} ${esc((p.displayDate||p.date).replace(/-/g,'.'))}</time><span class="meta-divider"></span><span class="paper-status">${live?(p.contentSummaryStatus==='abstract-complete'?'自动候选 · '+(p.mainTextVerification?.status==='targeted_reviewed'?'正文已定向核对':p.mainTextVerification?.status==='partial_reviewed'?'正文部分核对':'摘要内容已归纳')+(p.candidateVerification?.screening==='scope_excluded'?' · 范围不符（保留筛选记录）':' · 材料状态见下方'):'自动候选 · 分类及内容待核验'):({full:'正文已核对',partial_reviewed:'正文部分核对 · 待完成',partial:'正文部分核对 · 待完成',preprint:'预印本辅助 · 发表全文待核对',secondary:'公开解读辅助 · 发表全文待核对',abstract:'摘要归纳 · 推断已标注',restricted:'全文受限 · 待补充'}[p.reviewStatus||p.reviewLevel]||'待核验')}</span></div>
       <h3>${displayTitle(p)}</h3>
       <div class="paper-tags">${journalEvidence(p)}${chips([...p.regions,...p.behaviors].filter(Boolean))}</div>
       <div class="paper-detail paper-overview"><div class="detail-row"><span>环路</span><p>${esc(window.displayCircuit(p))}${!window.atlasEnglish?.()&&window.chineseCircuit(p)?`（${esc(window.chineseCircuit(p))}）`:''}</p></div></div>
       <details class="paper-expansion"><summary><span class="expand-label">展开详细信息</span><span class="collapse-label">收起详细信息</span><span class="paper-toggle" aria-hidden="true"></span></summary><div class="paper-detail">${species.length?`<div class="detail-row"><span>物种</span><div class="detail-tags">${chips(species)}</div></div>`:''}<div class="detail-row overview-methods"><span>主要方法</span><div class="detail-tags">${chips(p.methods)}</div></div></div>${englishDraft?window.atlasEvidence(p,esc):''}${englishDraft?'<details class="draft-notes"><summary>Editorial notes · Machine translation</summary><p class="translation-note">Unedited translations may misstate brain regions, experimental conditions or conclusions. Use the source above and the linked paper to verify details.</p>':''}<div class="paper-detail"><div class="detail-row"><span>方法详情</span><p>${esc(p.methodsText)}</p></div><div class="detail-row"><span>主要发现</span><p>${esc(p.finding)}</p></div><div class="detail-row novelty"><span>创新点及局限性</span><p>${esc(p.novelty)}</p></div></div>
-      ${p.reviewNote?`<div class="review-note"><p>${esc(window.displayReviewNote(p.reviewNote))}${p.verifiedOn?' · '+esc(p.verifiedOn):''}</p></div>`:''}${englishDraft?'</details>':''}${p.reviewNote?`<div class="review-note">${(p.reviewSources|| (p.reviewSource?[{label:"核验来源",url:p.reviewSource}]:[])).map(s=>`<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join(" ")}</div>`:''}${p.mainTextVerification?`<p class="classification-boundary">正文：${({targeted_reviewed:'已定向核对',partial_reviewed:'部分章节已定向核对，完整核验待完成',retrieved_not_read:'已取得，待阅读核验'}[p.mainTextVerification.status]||'待核验')}；补充材料：${({reviewed:'已核验',partial_reviewed:'部分材料已核对，尚未全部完成'}[p.supplementVerification?.status]||'待核验')}。</p>`:''}${p.supplementVerification?.files?.some(f=>f.name&&f.url)?`<details class="material-status"><summary>补充材料清单与状态（${p.supplementVerification.files.length} 项）</summary><ul>${p.supplementVerification.files.filter(f=>f.name&&f.url).map(f=>`<li><a class="source-link" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.name)}</a> · ${({reviewed:'已核对',partial_reviewed:'部分内容已核对',retrieved_not_read:'已取得，待核验'}[f.status]||'待取得并核验')}</li>`).join('')}</ul></details>`:''}${p.abstract&&!window.atlasEnglish?.()?`<details><summary>查看来源摘要（英文）</summary><p>${esc(p.abstract)}</p></details>`:''}</details><div class="paper-bottom">
+      ${p.reviewNote?`<div class="review-note"><p>${esc(window.displayReviewNote(p.reviewNote))}${p.verifiedOn?' · '+esc(p.verifiedOn):''}</p></div>`:''}${englishDraft?'</details>':''}${p.reviewNote?`<div class="review-note">${(p.reviewSources|| (p.reviewSource?[{label:"核验来源",url:p.reviewSource}]:[])).map(s=>`<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join(" ")}</div>`:''}${p.mainTextVerification?`<p class="classification-boundary">正文：${({targeted_reviewed:'已定向核对',partial_reviewed:'部分章节已定向核对，完整核验待完成',retrieved_not_read:'已取得，待阅读核验'}[p.mainTextVerification.status]||'待核验')}；补充材料：${({reviewed:'已核验',partial_reviewed:'部分材料已核对，尚未全部完成'}[p.supplementVerification?.status]||'待核验')}。</p>`:''}${p.supplementVerification?.files?.some(f=>f.name&&f.url)?`<details class="material-status"><summary>补充材料清单与状态（${p.supplementVerification.files.length} 项）</summary><ul>${p.supplementVerification.files.filter(f=>f.name&&f.url).map(f=>`<li><a class="source-link" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.name)}</a> · ${({reviewed:'已核对',partial_reviewed:'部分内容已核对',retrieved_not_read:'已取得，待核验'}[f.status]||'待取得并核验')}</li>`).join('')}</ul></details>`:''}${p.abstract&&!window.atlasEnglish?.()?`<details><summary>查看来源摘要（英文）</summary><p>${esc(p.abstract)}</p></details>`:''}</details>${paperBottom(p)}</div></article>`;
+  }
+  function paperBottom(p){
+    return `<div class="paper-bottom">
         <a href="${rules.articleUrl(p.pmid)}" target="_blank" rel="noopener noreferrer">查看 PubMed ↗</a>
         <span>PMID ${esc(p.pmid)}</span>
         <span class="doi">DOI ${esc(p.doi)}</span>
-        <button type="button" class="save-paper" data-save-pmid="${esc(p.pmid)}" aria-pressed="${favorites.has(p.pmid)}">${favorites.has(p.pmid)?'已收藏':'收藏'}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button></div></div></article>`;
+        <button type="button" class="save-paper" data-save-pmid="${esc(p.pmid)}" aria-pressed="${favorites.has(p.pmid)}">${favorites.has(p.pmid)?'已收藏':'收藏'}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button></div>`;
   }
 
   const pageSize=50;
@@ -323,7 +347,7 @@
     window.atlasLocalize?.($('paper-list'));
     drawPager(last);
     const en=window.atlasEnglish?.();
-    const total=en?size+(size===1?' study':' studies'):size+' 篇研究';
+    const total=en?size+(size===1?' record':' records'):size+' 条记录';
     $('page-status').textContent=total+(last<2?'':en?`, page ${page} of ${last}`:`，第 ${page} 页，共 ${last} 页`);
     // Open an explicit page link once. Ordinary paging must not turn the home URL
     // into a bookmark to an older slice of the catalogue.
@@ -373,6 +397,7 @@
       return true;
     } catch(error){
       if(id!==request)return;
+      console.warn('Catalogue request failed',error?.message);
       list.removeAttribute('aria-busy');
       const en=window.atlasEnglish?.();
       const message=en?'Unable to load studies. Please retry or refresh this page.':'文献加载失败，请重试或刷新页面。';
@@ -423,6 +448,7 @@
   $('reset').addEventListener('click',reset);$('empty-reset').addEventListener('click',reset);
 
   candidates=candidates.filter(p=>!curated.some(c=>c.pmid===p.pmid)&&!(rules.isReviewed(p.pmid)||window.REVIEW_EXCLUDED_IDS?.has(p.pmid)));
+  candidates.push(...provisional);
   const daily=window.DAILY_UPDATE_REPORT;
   document.addEventListener?.('click',event=>{
 
@@ -490,6 +516,7 @@
     window.ATLAS_EXPORT({papers:[...curated,...candidates],pageSize,facets,journalTier,journalTiers,card,searchText});
     return;
   }
+  if(store)store.onRefresh=()=>fillFilters(true);
   fillFilters();render(initialPage);
 
 })();

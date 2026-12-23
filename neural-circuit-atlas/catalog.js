@@ -1,7 +1,7 @@
 // Same-origin static data only. An unfiltered visit needs exactly one page.
 (() => {
   'use strict';
-  const meta=window.ATLAS_META;
+  let meta=window.ATLAS_META, refreshing=null;
   const cache=new Map(), failed=new Set();
   window.atlasExcerpts={};
   window.chineseTitle=p=>p.titleZh;
@@ -10,38 +10,85 @@
   window.displayReviewNote=note=>note;
   window.atlasVisibleSpecies=p=>p.species;
 
-  function load(key){
-    if(cache.has(key))return cache.get(key);
-    const version=meta.versions[key];
-    if(!version)throw Error('No matching catalogue page');
+  class ReleaseChanged extends Error {}
+  async function json(url,cacheMode){
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),30000);
-    const pending=fetch('./catalog/'+key+'.json?v='+version,{signal:controller.signal,cache:failed.has(key)?'reload':'default'})
-      .then(response=>{
-        if(!response.ok)throw Error('Catalogue request failed');
-        return response.json();
-      }).then(data=>{
-        // Never combine page positions from two releases during a daily update.
-        if(data.version!==version)throw Error('Catalogue updated');
-        failed.delete(key);
-        return data.rows;
-      }).catch(error=>{
-        failed.add(key);
-        cache.delete(key);
-        throw error;
-      }).finally(()=>clearTimeout(timeout));
-    cache.set(key,pending);
+    try{
+      const response=await fetch(url,{signal:controller.signal,cache:cacheMode});
+      if(!response.ok){
+        if(response.status===404)throw new ReleaseChanged('Missing catalogue file');
+        throw Error('Catalogue request failed '+response.status);
+      }
+      try{return await response.json()}
+      catch{throw new ReleaseChanged('Unexpected catalogue response')}
+    }finally{clearTimeout(timeout)}
+  }
+
+  function load(key,release){
+    const version=release.versions[key];
+    if(!version)throw new ReleaseChanged('Unknown catalogue page');
+    const id=key+'@'+version;
+    if(cache.has(id))return cache.get(id);
+    const url='./catalog/'+key+'.json?v='+version;
+    const pending=json(url,failed.has(id)?'reload':'default').then(data=>{
+      if(data.version!==version)throw new ReleaseChanged('Catalogue updated');
+      failed.delete(id);
+      return data.rows;
+    }).catch(error=>{
+      failed.add(id);
+      if(cache.get(id)===pending)cache.delete(id);
+      throw error;
+    });
+    cache.set(id,pending);
     return pending;
   }
 
-  async function read({q,periods,active,newest,saved,en},requested,current){
+  async function refresh(previous){
+    if(previous!==meta)return;
+    if(!refreshing){
+      refreshing=json('./catalog/manifest.json?refresh='+Date.now(),'no-store').then(next=>{
+        const last=Math.ceil(next.total/next.pageSize);
+        if(!Number.isSafeInteger(next.total)||next.total<1||next.pageSize!==meta.pageSize||
+          !next.versions?.['page-1']||!next.versions['page-'+last]||
+          !next.versions.filters||!next.versions['search-both']||!next.versions['search-en']||
+          !Array.isArray(next.dates)||!next.labels||!next.counts||
+          JSON.stringify(next.fields)!==JSON.stringify(meta.fields)||next.options?.length!==meta.fields.length)
+          throw Error('Invalid catalogue manifest');
+        cache.clear();
+        meta=window.ATLAS_META=next;
+        window.atlasStore.onRefresh?.();
+      }).finally(()=>{refreshing=null});
+    }
+    return refreshing;
+  }
+
+  // Always redo the whole query against one snapshot. Never reuse positions from
+  // the preceding release or overwrite a newer selection after a slow response.
+  async function read(criteria,requested,current){
+    for(let attempt=0;attempt<3 && current();attempt++){
+      const snapshot=meta;
+      try{
+        const result=await readRelease(criteria,requested,current,snapshot);
+        if(!current())return;
+        if(snapshot===meta)return result;
+      }catch(error){
+        if(!current())return;
+        if(!(error instanceof ReleaseChanged)||attempt===2)throw error;
+        await refresh(snapshot);
+      }
+    }
+  }
+  async function readRelease({q,periods,active,newest,saved,en},requested,current,meta){
     const size=meta.pageSize;
     const filtered=periods.length||active.length||saved||!newest;
     const [index,search]=await Promise.all([
-      filtered?load('filters'):null,
-      q?load(en?'search-en':'search-both'):null
+      filtered?load('filters',meta):null,
+      q?load(en?'search-en':'search-both',meta):null
     ]);
     if(!current())return;
+    if((index&&index.length!==meta.total)||(search&&search.length!==meta.total))
+      throw new ReleaseChanged('Index length mismatch');
     let positions;
     if(filtered||q){
       const checks=active.map(([field,values])=>{
@@ -71,7 +118,7 @@
     async function next(){
       while(queue.length&&current()){
         const n=queue.shift();
-        const data=await load('page-'+n);
+        const data=await load('page-'+n,meta);
         Object.assign(window.atlasDictionary,data.translations);
         Object.assign(window.atlasExcerpts,data.excerpts);
         pages.set(n,data.records);
@@ -80,8 +127,8 @@
     await Promise.all(Array.from({length:Math.min(queue.length,6)},next));
     if(!current())return;
     const rows=ids.map(i=>pages.get(pageOf(i))[i%size]);
-    if(rows.some((p,n)=>!p||index&&index[ids[n]][0]!==p.pmid))throw Error('Catalogue mismatch');
+    if(rows.some((p,n)=>!p||index&&index[ids[n]][0]!==p.pmid))throw new ReleaseChanged('Catalogue mismatch');
     return {total,page,rows};
   }
-  window.atlasStore={meta,read};
+  window.atlasStore={get meta(){return meta},read};
 })();
