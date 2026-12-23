@@ -4,9 +4,9 @@
   "rawHits": 59431,
   "uniqueHits": 59431,
   "counts": {
-    "Pending": 58946,
-    "Previously included": 362,
-    "Excluded": 81,
+    "Pending": 58634,
+    "Previously included": 628,
+    "Excluded": 127,
     "Full-text pending": 40,
     "Source needed": 2
   },
@@ -15,8 +15,9 @@
       "year": 2020,
       "hits": 7184,
       "counts": {
-        "Pending": 7148,
-        "Previously included": 36
+        "Pending": 7047,
+        "Previously included": 125,
+        "Excluded": 12
       },
       "query": "SRC:MED AND FIRST_PDATE:[2020-01-01 TO 2020-12-31] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
     },
@@ -24,8 +25,9 @@
       "year": 2021,
       "hits": 8098,
       "counts": {
-        "Pending": 8063,
-        "Previously included": 35
+        "Pending": 7962,
+        "Previously included": 124,
+        "Excluded": 12
       },
       "query": "SRC:MED AND FIRST_PDATE:[2021-01-01 TO 2021-12-31] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
     },
@@ -33,8 +35,8 @@
       "year": 2022,
       "hits": 8602,
       "counts": {
-        "Pending": 8567,
-        "Previously included": 35
+        "Pending": 8564,
+        "Previously included": 38
       },
       "query": "SRC:MED AND FIRST_PDATE:[2022-01-01 TO 2022-12-31] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
     },
@@ -42,8 +44,9 @@
       "year": 2023,
       "hits": 8187,
       "counts": {
-        "Pending": 8150,
-        "Previously included": 37
+        "Pending": 8048,
+        "Previously included": 117,
+        "Excluded": 22
       },
       "query": "SRC:MED AND FIRST_PDATE:[2023-01-01 TO 2023-12-31] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
     },
@@ -51,8 +54,8 @@
       "year": 2024,
       "hits": 9089,
       "counts": {
-        "Pending": 9004,
-        "Previously included": 82,
+        "Pending": 9000,
+        "Previously included": 86,
         "Excluded": 3
       },
       "query": "SRC:MED AND FIRST_PDATE:[2024-01-01 TO 2024-12-31] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
@@ -61,8 +64,8 @@
       "year": 2025,
       "hits": 10519,
       "counts": {
-        "Pending": 10478,
-        "Previously included": 39,
+        "Pending": 10477,
+        "Previously included": 40,
         "Excluded": 2
       },
       "query": "SRC:MED AND FIRST_PDATE:[2025-01-01 TO 2025-12-31] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
@@ -80,8 +83,8 @@
       "query": "SRC:MED AND FIRST_PDATE:[2026-01-01 TO 2026-10-06] AND (\"neural circuit\" OR \"neuronal circuit\" OR microcircuit OR \"neuron population\" OR \"neuronal ensemble\" OR (projection AND neuron) OR connectome) NOT (PUB_TYPE:Review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:Editorial OR PUB_TYPE:Preprint)"
     }
   ],
-  "newIndividualAssessments": 89,
-  "newConclusiveTitleAbstractAssessments": 84,
+  "newIndividualAssessments": 401,
+  "newConclusiveTitleAbstractAssessments": 396,
   "allScreened": false,
   "note": "完整检索台账不等于完整筛选；Full-text pending 尚未完成正文核验。"
 }

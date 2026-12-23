@@ -325,12 +325,23 @@
     const en=window.atlasEnglish?.();
     const total=en?size+(size===1?' study':' studies'):size+' 篇研究';
     $('page-status').textContent=total+(last<2?'':en?`, page ${page} of ${last}`:`，第 ${page} 页，共 ${last} 页`);
-    // Keep direct page links valid without exposing search terms or local favorites.
+    // Open an explicit page link once. Ordinary paging must not turn the home URL
+    // into a bookmark to an older slice of the catalogue.
+    const context=$('page-context');
+    if(context){
+      context.hidden=!(sharePage && page>1);
+      $('page-link').textContent=en?'Page '+page+' of '+last:'第 '+page+' 页，共 '+last+' 页';
+      $('show-latest').textContent=en?'Latest studies':'返回最新文献';
+    }
     if(typeof location!=='undefined'&&/^https?:$/.test(location.protocol)){
       const url=new URL(location.href);
-      if(sharePage&&page>1)url.searchParams.set('page',page);
-      else url.searchParams.delete('page');
+      url.searchParams.delete('page');
       if(url.href!==location.href)try{history.replaceState(history.state,'',url)}catch{}
+      if(context&&!context.hidden){
+        url.searchParams.set('page',page);
+        url.hash='explore';
+        $('page-link').href=url.href;
+      }
     }
   }
   function turnPage(n) {
@@ -349,6 +360,7 @@
   async function loadPage(criteria,requested) {
     const id=++request, list=$('paper-list');
     list.setAttribute('aria-busy','true');
+    if($('page-context'))$('page-context').hidden=true;
     list.innerHTML=loadingMarkup;
     $('empty').hidden=true;
     pager.hidden=true;
@@ -392,6 +404,21 @@
   function clearFilters() {controls.forEach(c=>{c.value=c.id==='period'?'all':c.id==='sort'?'new':''});facetIds.forEach(syncFacet);closeFacets()}
   function reset() {favoritesOnly=false;clearFilters();render()}
 
+  $('show-latest')?.addEventListener('click',()=>turnPage(1));
+  $('atlas-home')?.addEventListener('click',event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    reset();
+    $('nav-favorites')?.setAttribute?.('aria-pressed','false');
+    if(typeof location!=='undefined'&&/^https?:$/.test(location.protocol)){
+      const url=new URL(location.href);
+      url.searchParams.delete('page');
+      url.searchParams.delete('favorites');
+      url.hash='';
+      try{history.replaceState(history.state,'',url)}catch{}
+    }
+    window.scrollTo?.({top:0,behavior:'instant'});
+  });
   controls.forEach(c=>c.addEventListener(c.id==='query'?'input':'change',()=>render()));
   $('reset').addEventListener('click',reset);$('empty-reset').addEventListener('click',reset);
 

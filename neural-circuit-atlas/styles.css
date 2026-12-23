@@ -348,6 +348,11 @@ html:not([lang=en]) .criteria-en{display:none}
  .intro .hero-description{min-height:82px}
 }
 
+/* Mark older pages at the top of the results, too. */
+.page-context:not([hidden]){display:flex;align-items:center;justify-content:space-between;margin:0 0 1rem;gap:.75rem;font-size:.9375rem}
+.page-context a{color:var(--muted);text-underline-offset:3px}
+.page-context button{font:inherit;color:var(--accent);background:var(--accent-soft);border:1px solid var(--line);border-radius:99px;padding:.45rem .9rem;cursor:pointer}
+.page-context button:hover{border-color:var(--accent)}
 /* Centre pagination across the atlas, independently of the filter column. */
 .catalog:has(~ #pagination:not([hidden])){padding-bottom:0}
 #pagination:not([hidden]),.page-numbers{display:flex;align-items:center;justify-content:center;gap:6px}
