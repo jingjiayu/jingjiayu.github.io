@@ -18,3 +18,36 @@
     paper.reviewSources = [{label: '正式发表正文核验来源', url: source}, ...previousSources.filter(entry => entry.url !== source)];
   }
 })();
+
+// PubMed citation refresh, 2026-12-23.
+(() => {
+  const titles = {
+    "39739791": "Aberrant neuronal hyperactivation causes an age-dependent behavioral decline in Caenorhabditis elegans.",
+    "39632090": "Stimulation of Locus Ceruleus Inputs to the Prelimbic Cortex in Mice Induces Cell Type-Specific Expression of the Apoe Gene.",
+    "42685078": "Cell body position of Drosophila Moonwalker Descending Neurons regulates locomotor circuit function.",
+    "42723213": "Cholecystokinin Induces Ca2+ Transients in Brainstem Neurons, Astrocytes and Central Vagal Terminals in Jugular/Nodose Ganglia-Brainstem Slice Cultures.",
+    "39269775": "Hierarchical communities in the larval Drosophila connectome: Links to cellular annotations and network topology.",
+    "42726277": "Enantiomer-specific modulation of GABAA receptors differentially regulates stress-induced dopamine dysregulation.",
+    "42673459": "Asymmetrical modulation of fear expression via GABAB receptors in the mouse medial habenula.",
+    "42701363": "Connectomic mapping of pharyngeal and gut sensory circuits in adult Drosophila.",
+    "42737467": "Altered Excitation-Inhibition Balance and mGluR1/5-Driven Plasticity in the Motor Cortical Surface in a Rat Model of Parkinson's Disease.",
+    "42858842": "S1R/5-HT1AR heterocomplex mediated disinhibition of the DRN5-HT-mPFCpyr circuit underlies the faster-onset antidepressant-like effect of sigma-1 receptor activation.",
+    "32526765": "The liver-brain-gut neural arc maintains the Treg cell niche in the gut.",
+    "42995498": "Chemogenetically silencing NaV1.8+ sensory neurons with PSAM4-GlyR relieves chronic pelvic pain in interstitial cystitis in mice."
+  };
+  const corrections = {
+    "42771501": "43038472",
+    "42925997": "43167101",
+    "43132356": "43187407",
+    "42830015": "42875304"
+  };
+  for (const paper of window.CIRCUIT_PAPERS) {
+    if (titles[paper.pmid]) paper.title = titles[paper.pmid];
+    const notice = corrections[paper.pmid];
+    if (!notice) continue;
+    const url = 'https://pubmed.ncbi.nlm.nih.gov/' + notice + '/';
+    if (!paper.reviewSources.some(item => item.url === url)) {
+      paper.reviewSources = [...paper.reviewSources, {label: 'PubMed · Correction', url}];
+    }
+  }
+})();
