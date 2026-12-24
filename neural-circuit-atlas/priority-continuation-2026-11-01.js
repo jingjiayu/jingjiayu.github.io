@@ -1160,6 +1160,80 @@ for(const [pmid,fields] of Object.entries(translations)){
 }
  }
 ]);
+   window.NOV23_PAPERS.push(...[
+ {
+  "pmid": "43169004",
+  "doi": "10.1016/j.isci.2026.118292",
+  "title": "Increased sustained attention and neuronal entrainment by rhythmic optogenetic stimulation of the ferret dorsal fronto-parietal network.",
+  "titleZh": "节律刺激雪貂背侧额顶网络增强持续注意与神经元节律跟随",
+  "journal": "iScience",
+  "date": "2026-12-03",
+  "dateLabel": "ONLINE",
+  "category": "Decision-making and reward",
+  "species": [
+   "Ferret (Mustela putorius furo)"
+  ],
+  "regions": [
+   "Other cerebral cortex"
+  ],
+  "behaviors": [
+   "Decision-making and reward"
+  ],
+  "methods": [
+   "Electrophysiological recording",
+   "Optogenetics",
+   "Behavioral assays"
+  ],
+  "circuit": "Premotor and posterior parietal nodes of the dorsal frontoparietal network",
+  "circuitZh": "背侧额顶网络中的运动前皮层和后顶叶皮层",
+  "methodsText": "3 只雌性雪貂完成五选择反应时任务。在 4 秒与 9 秒延迟中比较假刺激、5 Hz 和 11 Hz 条件，记录两区单元及局部场电位，分析相位锁定和行为。",
+  "finding": "11 Hz 在两种延迟下均增强跨区相位锁定，但仅在短延迟时提高正确率（约 4.83 个百分点）。两种频率均缩短短延迟下的正确反应时。漏答率下降未达显著（P=0.07）。",
+  "novelty": "局部跟随、跨区同步和行为获益可以分离。样本仅 3 只，缺乏等平均频率非周期对照，不能断定同步本身介导获益。",
+  "id": "43169004",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43169004/",
+  "source": "curated",
+  "regionSystems": ["Other cerebral cortex"],
+  "subregions": ["Premotor cortex", "Posterior parietal cortex"],
+  "reviewStatus": "full",
+  "reviewLevel": "full",
+  "verifiedOn": "2026-12-24",
+  "reviewSource": "https://doi.org/10.1016/j.isci.2026.118292",
+  "reviewNote": "已核对正式版任务与样本、单元反应、相位锁定、行为结果、统计与局限，主图 1–5。",
+  "reviewSources": [
+   {
+    "label": "PubMed",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/43169004/"
+   },
+   {
+    "label": "正式发表正文",
+    "url": "https://doi.org/10.1016/j.isci.2026.118292"
+   },
+   {
+    "label": "PMC",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13852810/"
+   }
+  ],
+  "mainTextVerification": {
+   "status": "targeted_reviewed",
+   "source": "https://doi.org/10.1016/j.isci.2026.118292",
+   "scope": "已核对正式版任务与样本、单元反应、相位锁定、行为结果、统计与局限，主图 1–5。",
+   "checkedOn": "2026-12-24"
+  },
+  "supplementVerification": {
+   "status": "pending",
+   "note": "独立附件 mmc1.pdf 未读：附件包超时，PMC 单文件地址返回 404。",
+   "files": [],
+   "checkedOn": "2026-12-24"
+  },
+  "editorialEn": {
+   "reviewNote": "Selected results, methods, limitations and figures 1–5 reviewed; supplement pending.",
+   "methodsText": "Three female ferrets performed a five-choice task with two delays while spikes and field potentials were recorded.",
+   "finding": "11 Hz increased coupling at both delays but improved accuracy only at the short delay. Both frequencies shortened short-delay response times.",
+   "novelty": "The small sample and lack of an aperiodic control limit inference about mediation by synchrony."
+  }
+ }
+]);
+   for(const tag of new Set(window.NOV23_PAPERS.flatMap(p=>p.species))) if(!window.ATLAS_TAXONOMY.species.includes(tag)) window.ATLAS_TAXONOMY.species.push(tag);
    window.NOV23_ADDITIONS=(window.NOV23_PAPERS||[]).filter(p=>!window.CIRCUIT_PAPERS.some(q=>q.pmid===p.pmid||q.doi?.toLowerCase()===p.doi.toLowerCase()));
    window.CIRCUIT_PAPERS.push(...window.NOV23_ADDITIONS);
    for(const r of window.NOV23_STOCK||[]){
