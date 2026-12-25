@@ -32904,6 +32904,85 @@ for(const [pmid,fields] of Object.entries(translations)){
  }
 ]);
    for(const tag of new Set(window.NOV23_PAPERS.flatMap(p=>p.species))) if(!window.ATLAS_TAXONOMY.species.includes(tag)) window.ATLAS_TAXONOMY.species.push(tag);
+   window.NOV23_PAPERS.push(...[
+ {
+  "pmid": "43159492",
+  "doi": "10.1126/sciadv.aef4346",
+  "title": "A microcircuit model for initiation and reward-dependent termination of hippocampal replay.",
+  "titleZh": "海马回放启动与奖赏依赖性终止的微环路模型",
+  "journal": "Science advances",
+  "date": "2026-12-09",
+  "dateLabel": "ONLINE",
+  "category": "Memory and sleep",
+  "species": [
+   "Rat (Rattus norvegicus)"
+  ],
+  "regions": [
+   "Hippocampal formation"
+  ],
+  "behaviors": [
+   "Learning and memory",
+   "Spatial navigation",
+   "Decision-making and reward"
+  ],
+  "methods": [
+   "Computational modeling and analysis",
+   "Electrophysiological recording"
+  ],
+  "circuit": "CA3 TORO cells → CCK basket cells → pyramidal cells; CA1 replay data",
+  "circuitZh": "CA3 的 TORO 细胞经 CCK 篮细胞调节锥体细胞；以 CA1 回放数据检验预测",
+  "methodsText": "模拟 CA3 锥体细胞及三类中间神经元，重新解码 5 只大鼠的 CA1 四极电极记录。",
+  "finding": "584 次回放中，止于当前奖赏位置的回放比止于其他情境奖赏位置或非奖赏位置的回放分别短 30 和 20 毫秒（中位数差）。",
+  "novelty": "模型把回放终止与 TORO 至 CCK 篮细胞突触的短时程抑制联系起来。CA1 数据支持时长预测，未直接检验该突触。",
+  "id": "43159492",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43159492/",
+  "source": "curated",
+  "subregions": [],
+  "reviewStatus": "full",
+  "reviewLevel": "full",
+  "verifiedOn": "2026-12-25",
+  "reviewSource": "https://doi.org/10.1126/sciadv.aef4346",
+  "reviewNote": "定向核对正式版 CA3 模型、CA1 解码、事件时长及局限，主图 1–8、补图 S1–S5。",
+  "reviewSources": [
+   {
+    "label": "PubMed",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/43159492/"
+   },
+   {
+    "label": "正式发表正文",
+    "url": "https://doi.org/10.1126/sciadv.aef4346"
+   },
+   {
+    "label": "PMC",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13850565/"
+   }
+  ],
+  "mainTextVerification": {
+   "status": "targeted_reviewed",
+   "source": "https://doi.org/10.1126/sciadv.aef4346",
+   "scope": "定向核对正式版 CA3 模型、CA1 解码、事件时长及局限，主图 1–8、补图 S1–S5。",
+   "checkedOn": "2026-12-25"
+  },
+  "supplementVerification": {
+   "status": "reviewed",
+   "checkedOn": "2026-12-25",
+   "files": [
+    "sciadv.aef4346_sm.pdf"
+   ],
+   "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13850565/#supplementary-materials",
+   "note": "唯一补充 PDF 共 6 页，已核 S1 单细胞拟合、S2–3 参数扫描、S4–5 奖赏位置与位置场密度对照。"
+  },
+  "regionSystems": [
+   "Hippocampal formation"
+  ],
+  "editorialEn": {
+   "reviewNote": "Selected results, methods, limitations and figures 1–8 and supplement S1–S5 reviewed.",
+   "methodsText": "CA3 simulations and Bayesian decoding of CA1 recordings from five rats.",
+   "finding": "Across 584 events, median replay duration at relevant rewards was 30 ms shorter than at irrelevant rewards and 20 ms shorter than elsewhere.",
+   "novelty": "The data support the duration prediction, not direct verification of short-term depression at TORO–CCK synapses."
+  }
+ }
+]);
    window.NOV23_ADDITIONS=(window.NOV23_PAPERS||[]).filter(p=>!window.CIRCUIT_PAPERS.some(q=>q.pmid===p.pmid||q.doi?.toLowerCase()===p.doi.toLowerCase()));
    window.CIRCUIT_PAPERS.push(...window.NOV23_ADDITIONS);
    for(const r of window.NOV23_STOCK||[]){
@@ -33164,6 +33243,14 @@ for(const p of window.CIRCUIT_PAPERS){if(p.bodyAccessCheck?.status==='full_text_
 // Individually reviewed studies from the expanded search. See research/priority-2026-12-22.json.
 (() => {
   const rows = [
+    {"id":"43223196","pmid":"43223196","title":"Stimulus novelty uncovers coding diversity in survey of visual cortex.","titleZh":"新异刺激揭示视觉皮层神经元编码的多样性","journal":"Neuron","date":"2026-12-21","dateLabel":"ONLINE","doi":"10.1016/j.neuron.2026.11.020","url":"https://pubmed.ncbi.nlm.nih.gov/43223196/","category":"Sensory and motor systems","source":"curated","regions":["Other cerebral cortex"],"regionSystems":["Other cerebral cortex"],"species":["Mouse (Mus musculus)"],"behaviors":["Sensory processing","Learning and memory"],"methods":["Behavioral assays","Computational modeling and analysis"],"circuit":"Visual cortical excitatory, Sst and Vip subpopulations","circuitZh":"视觉皮层兴奋性、Sst 和 Vip 神经元亚群","reviewNote":"已读完整题名和摘要，正式正文和附件未逐项核对。","verifiedOn":"2026-12-25","reviewSource":"https://pubmed.ncbi.nlm.nih.gov/43223196/","reviewSources":[{"label":"PubMed","url":"https://pubmed.ncbi.nlm.nih.gov/43223196/"},{"label":"DOI","url":"https://doi.org/10.1016/j.neuron.2026.11.020"}],"reviewStatus":"abstract","reviewLevel":"abstract","mainTextVerification":{"status":"pending"},"supplementVerification":{"status":"pending","files":[],"note":"未核完独立附件目录及内容。"},"editorialEn":{"reviewNote":"Title and abstract reviewed; full text and supplements pending.","methodsText":"Cells were tracked across visual change detection sessions and clustered by experience-dependent coding.","finding":"Twelve clusters separated novelty, omission and behavioral coding within Vip cells and familiarity or novelty suppression within Sst cells.","novelty":"Functional clustering within genetic classes does not establish direct connectivity."},"methodsText":"在视觉变化检测任务中跨场次追踪数万神经元，按经验依赖的编码模式聚类。","finding":"研究识别出 12 个功能亚群。不同 Vip 亚群分别编码新异图像、图像缺失或行为；部分 Sst 亚群偏向熟悉图像或受新异刺激抑制。","novelty":"同一遗传类型可包含功能不同的亚群。共同聚类不等于直接连接。"},
+    {"id":"43199259","pmid":"43199259","title":"Dynamics of auditory representations and their integration with behavioral-state coding in the posterior insula during fear learning.","titleZh":"恐惧学习中后岛叶听觉表征的动态变化及其与行为状态编码的整合","journal":"The Journal of neuroscience : the official journal of the Society for Neuroscience","date":"2026-12-16","dateLabel":"ONLINE","doi":"10.1523/JNEUROSCI.1838-25.2026","url":"https://pubmed.ncbi.nlm.nih.gov/43199259/","category":"Emotion and social behavior","source":"curated","regions":["Other cerebral cortex","Thalamus"],"regionSystems":["Other cerebral cortex","Thalamus"],"species":["Mouse (Mus musculus)"],"behaviors":["Sensory processing","Affective and defensive behavior","Learning and memory"],"methods":["Electrophysiological recording","Optogenetics","Behavioral assays","Neuroanatomical tract-tracing techniques"],"circuit":"Nonlemniscal auditory thalamus and vAuCx/A1 → posterior insula","circuitZh":"非丘系听觉丘脑和腹侧听皮层／初级听皮层投向后岛叶","reviewNote":"已读完整题名和摘要，正式正文和附件未逐项核对。","verifiedOn":"2026-12-25","reviewSource":"https://pubmed.ncbi.nlm.nih.gov/43199259/","reviewSources":[{"label":"PubMed","url":"https://pubmed.ncbi.nlm.nih.gov/43199259/"},{"label":"DOI","url":"https://doi.org/10.1523/JNEUROSCI.1838-25.2026"}],"reviewStatus":"abstract","reviewLevel":"abstract","mainTextVerification":{"status":"pending"},"supplementVerification":{"status":"pending","files":[],"note":"未核完独立附件目录及内容。"},"editorialEn":{"reviewNote":"Title and abstract reviewed; full text and supplements pending.","methodsText":"Single-unit recording, tracing, slice mapping and cortical axon silencing in male mice.","finding":"About 8% of putative principal cells acquired cue responses. At recall these responses, unlike stable tone responses, depended on auditory cortical input.","novelty":"Freezing-related suppression offsets cue responses; necessity for freezing itself was not established."},"methodsText":"结合雄鼠在体单单位记录、示踪、离体光遗传映射和皮层轴突沉默。","finding":"约 8% 的推定主细胞在学习后获得声音响应。回忆时，沉默听皮层输入影响这类细胞的响应，却不影响持续响应音调的细胞。","novelty":"冻结时放电基线降低，可抵消线索响应。不能据此断定该输入决定冻结行为。"},
+    {"id":"42419293","pmid":"42419293","title":"Recurrent connectivity shapes spatial coding in hippocampal CA3 subregions.","titleZh":"递归连接塑造海马 CA3 不同亚区的空间编码","journal":"Neuron","date":"2026-07-08","dateLabel":"ONLINE","doi":"10.1016/j.neuron.2026.06.010","url":"https://pubmed.ncbi.nlm.nih.gov/42419293/","category":"Navigation and spatial coding","source":"curated","regions":["Hippocampal formation"],"regionSystems":["Hippocampal formation"],"species":["Mouse (Mus musculus)"],"behaviors":["Spatial navigation","Learning and memory"],"methods":["Optical recording of neural activity","Computational modeling and analysis"],"circuit":"Proximal versus distal CA3 recurrent excitatory networks","circuitZh":"近端与远端 CA3 的递归兴奋性网络","reviewNote":"已读完整题名和摘要，正式正文和附件未逐项核对。","verifiedOn":"2026-12-25","reviewSource":"https://pubmed.ncbi.nlm.nih.gov/42419293/","reviewSources":[{"label":"PubMed","url":"https://pubmed.ncbi.nlm.nih.gov/42419293/"},{"label":"DOI","url":"https://doi.org/10.1016/j.neuron.2026.06.010"}],"reviewStatus":"abstract","reviewLevel":"abstract","mainTextVerification":{"status":"pending"},"supplementVerification":{"status":"pending","files":[],"note":"未核完独立附件目录及内容。"},"editorialEn":{"reviewNote":"Title and abstract reviewed; full text and supplements pending.","methodsText":"Two-photon imaging, local disruption of glutamatergic transmission and recurrent network modeling.","finding":"Proximal CA3 coding was more stable. Disruption impaired context specificity in distal CA3.","novelty":"The intervention does not isolate every recurrent input class."},"methodsText":"在行为小鼠中开展双光子功能成像，局部干扰谷氨酸能传递，并改变神经网络模型的递归连接水平。","finding":"近端 CA3 表征更稳定，远端更依赖情境。局部干扰兴奋性传递削弱了远端的情境特异性编码。","novelty":"把横轴上的编码差异与局部网络联系起来；干扰兴奋性传递不能单独分离每一类递归连接。"},
+    {"id":"42772284","pmid":"42772284","title":"Anterior zona incerta to ventral tegmental area circuit controls compulsive eating in a binge-eating-disorder mouse model.","titleZh":"前部未定带至腹侧被盖区环路调控暴食障碍模型小鼠的强迫性进食","journal":"Neuron","date":"2026-09-22","dateLabel":"ONLINE","doi":"10.1016/j.neuron.2026.08.014","url":"https://pubmed.ncbi.nlm.nih.gov/42772284/","category":"Homeostasis and motivation","source":"curated","regions":["Other / distributed networks","Midbrain","Basal ganglia / striatum"],"regionSystems":["Other / distributed networks","Midbrain","Basal ganglia / striatum"],"species":["Mouse (Mus musculus)"],"behaviors":["Ingestive behavior","Decision-making and reward"],"methods":["Behavioral assays","Genetic and molecular methods"],"circuit":"Anterior zona incerta GABA neurons → VTA dopamine network → nucleus accumbens","circuitZh":"前部未定带 GABA 能神经元经腹侧被盖区多巴胺网络影响伏隔核","reviewNote":"已读完整题名和摘要，正式正文和附件未逐项核对。","verifiedOn":"2026-12-25","reviewSource":"https://pubmed.ncbi.nlm.nih.gov/42772284/","reviewSources":[{"label":"PubMed","url":"https://pubmed.ncbi.nlm.nih.gov/42772284/"},{"label":"DOI","url":"https://doi.org/10.1016/j.neuron.2026.08.014"}],"reviewStatus":"abstract","reviewLevel":"abstract","mainTextVerification":{"status":"pending"},"supplementVerification":{"status":"pending","files":[],"note":"未核完独立附件目录及内容。"},"editorialEn":{"reviewNote":"Title and abstract reviewed; full text and supplements pending.","methodsText":"Behavioral profiling and single-cell RNA sequencing complemented excitability measurements after intermittent high-fat feeding.","finding":"Increased excitability coexisted with weaker inhibition of VTA dopamine neurons and greater accumbal dopamine release.","novelty":"Nrsn2 marked a relevant population; translation to human binge eating remains open."},"methodsText":"比较间歇高脂饮食训练前后的细胞兴奋性及厌恶条件下的觅食，结合单细胞转录组和行为分析。","finding":"训练后前部未定带特定细胞兴奋性升高，但对腹侧被盖区多巴胺神经元的抑制控制减弱，伏隔核多巴胺释放增强。","novelty":"区分细胞兴奋性与下游抑制效应，并识别 Nrsn2 标记。小鼠结果不能直接解释人类暴食障碍。"},
+    {"id":"42532033","pmid":"42532033","title":"A cortical-hypothalamic neural circuit for compulsive eating in mice.","titleZh":"小鼠强迫性进食的皮层至下丘脑环路","journal":"Neuron","date":"2026-07-30","dateLabel":"ONLINE","doi":"10.1016/j.neuron.2026.07.005","url":"https://pubmed.ncbi.nlm.nih.gov/42532033/","category":"Homeostasis and motivation","source":"curated","regions":["Prefrontal cortex (PFC)","Other / distributed networks"],"regionSystems":["Prefrontal cortex (PFC)","Other / distributed networks"],"species":["Mouse (Mus musculus)","Human (Homo sapiens)"],"behaviors":["Ingestive behavior"],"methods":["Behavioral assays","MRI and functional neuroimaging"],"circuit":"Medial prefrontal cortex → rostral zona incerta GABA neurons","circuitZh":"内侧前额叶皮层投向吻侧未定带 GABA 能神经元","reviewNote":"已读完整题名和摘要，正式正文和附件未逐项核对。","verifiedOn":"2026-12-25","reviewSource":"https://pubmed.ncbi.nlm.nih.gov/42532033/","reviewSources":[{"label":"PubMed","url":"https://pubmed.ncbi.nlm.nih.gov/42532033/"},{"label":"DOI","url":"https://doi.org/10.1016/j.neuron.2026.07.005"}],"reviewStatus":"abstract","reviewLevel":"abstract","mainTextVerification":{"status":"pending"},"supplementVerification":{"status":"pending","files":[],"note":"未核完独立附件目录及内容。"},"editorialEn":{"reviewNote":"Title and abstract reviewed; full text and supplements pending.","methodsText":"Mouse perturbations and imaging were compared with human fMRI.","finding":"Both manipulations bidirectionally altered compulsive eating. Persistent food-selective prefrontal states emerged; human connectivity correlated with weight and binge eating.","novelty":"Human imaging does not establish the causal mechanism observed in mice."},"methodsText":"操控小鼠吻侧未定带细胞或前额叶输入，结合在体成像和人类功能磁共振。","finding":"两处操控均能双向改变强迫性进食。小鼠前额叶出现持续偏向可口食物的活动状态；人类两区连接与体重和暴食相关。","novelty":"将小鼠环路干预与人类影像对照，但人类相关性不证明因果。"},
+    {"id":"43234962","pmid":"43234962","title":"A neural clock underlying an auditory memory.","titleZh":"听觉记忆背后的神经时钟","journal":"Nature","date":"2026-12-23","dateLabel":"ONLINE","doi":"10.1038/s41586-026-11469-5","url":"https://pubmed.ncbi.nlm.nih.gov/43234962/","category":"Memory and sleep","source":"curated","regions":["Other / distributed networks"],"regionSystems":["Other / distributed networks"],"species":["Songbird (Passeri)"],"behaviors":["Learning and memory","Sensory processing"],"methods":["Physical stimulation","Behavioral assays","Computational modeling and analysis"],"circuit":"HVC premotor neuronal sequences during tutor song exposure","circuitZh":"鸣禽听取示范鸟歌声时的 HVC 前运动核神经元序列","reviewNote":"已读完整题名和摘要，正式正文和附件未逐项核对。","verifiedOn":"2026-12-25","reviewSource":"https://pubmed.ncbi.nlm.nih.gov/43234962/","reviewSources":[{"label":"PubMed","url":"https://pubmed.ncbi.nlm.nih.gov/43234962/"},{"label":"DOI","url":"https://doi.org/10.1038/s41586-026-11469-5"}],"reviewStatus":"abstract","reviewLevel":"abstract","mainTextVerification":{"status":"pending"},"supplementVerification":{"status":"pending","files":[],"note":"未核完独立附件目录及内容。"},"editorialEn":{"reviewNote":"Title and abstract reviewed; full text and supplements pending.","methodsText":"HVC cooling during tutoring, neural recordings and Hebbian modeling.","finding":"Birds later imitated the song faster. Sparse auditory sequences became more selective for the tutor song.","novelty":"The model links motor timing and auditory memory without establishing HVC as its sole storage site."},"methodsText":"在幼鸟听取示范歌声时短暂冷却 HVC，记录神经活动，并模拟赫布学习。","finding":"幼鸟后来模仿的歌声变快。听觉诱发的稀疏活动序列在学习后对示范歌声更有选择性。","novelty":"把运动计时与听觉记忆联系起来；模型能解释时间变化，但不能证明记忆仅存于 HVC。"},
+    {"id":"43234834","pmid":"43234834","title":"A prefrontal microcircuit computes trial-wise discount of reinforcement during threat learning in male mice.","titleZh":"雄鼠前额叶微环路在威胁学习中逐试次调节强化权重","journal":"Nature communications","date":"2026-11-12","dateLabel":"ONLINE","doi":"10.1038/s41467-026-79254-6","url":"https://pubmed.ncbi.nlm.nih.gov/43234834/","category":"Emotion and social behavior","source":"curated","regions":["Prefrontal cortex (PFC)","Midbrain"],"regionSystems":["Prefrontal cortex (PFC)","Midbrain"],"species":["Mouse (Mus musculus)"],"behaviors":["Learning and memory","Affective and defensive behavior"],"methods":["Behavioral assays","Computational modeling and analysis","Optical recording of neural activity"],"circuit":"Local SST interneurons → mPFC projection neurons → periaqueductal gray","circuitZh":"局部 SST 中间神经元抑制投向导水管周围灰质的内侧前额叶神经元","reviewNote":"已读完整题名和摘要，正式正文和附件未逐项核对。","verifiedOn":"2026-12-25","reviewSource":"https://pubmed.ncbi.nlm.nih.gov/43234834/","reviewSources":[{"label":"PubMed","url":"https://pubmed.ncbi.nlm.nih.gov/43234834/"},{"label":"DOI","url":"https://doi.org/10.1038/s41467-026-79254-6"}],"reviewStatus":"abstract","reviewLevel":"abstract","mainTextVerification":{"status":"pending"},"supplementVerification":{"status":"pending","files":[],"note":"未核完独立附件目录及内容。"},"editorialEn":{"reviewNote":"Title and abstract reviewed; full text and supplements pending.","methodsText":"Auditory conditioning, cellular calcium imaging, timed perturbations and reinforcement learning models.","finding":"Inhibition increased freezing and activation reduced it. Delayed projection responses declined as SST responses grew.","novelty":"Activity predicted a model variable rather than directly measuring subjective weighting; only males were studied."},"methodsText":"结合听觉恐惧条件化、单细胞钙成像、时段特异干预和强化学习模型。","finding":"抑制投射神经元增加冻结，激活则减少冻结。部分细胞的延迟反应随学习减弱，SST 细胞反应增强。","novelty":"延迟反应可预测模型折扣变量，但不等同于直接测得主观权重；研究限于雄鼠。"},
+    {"id":"43232412","pmid":"43232412","title":"Single-Neuron and Neuronal Circuit Dynamics of Intracortical Electrical Microstimulation in the Human Association Cortex.","titleZh":"人类联合皮层内微刺激诱发的单神经元与环路动力学","journal":"Annual International Conference of the IEEE Engineering in Medicine and Biology Society. IEEE Engineering in Medicine and Biology Society. Annual International Conference","date":"2026-07-01","dateLabel":"FIRST PUBLICATION","doi":"10.1109/EMBC60369.2026.11837681","url":"https://pubmed.ncbi.nlm.nih.gov/43232412/","category":"Structure and computation","source":"curated","regions":["Prefrontal cortex (PFC)"],"regionSystems":["Prefrontal cortex (PFC)"],"species":["Human (Homo sapiens)"],"behaviors":[],"methods":["Physical stimulation","Electrophysiological recording","Computational modeling and analysis"],"circuit":"Right middle frontal gyrus population responses to intracortical stimulation","circuitZh":"右侧额中回神经元群对皮层内微刺激的响应","reviewNote":"已读完整题名和摘要，正式正文和附件未逐项核对。 日期仅精确至 2026 年 7 月，日为数据库占位。","verifiedOn":"2026-12-25","reviewSource":"https://pubmed.ncbi.nlm.nih.gov/43232412/","reviewSources":[{"label":"PubMed","url":"https://pubmed.ncbi.nlm.nih.gov/43232412/"},{"label":"DOI","url":"https://doi.org/10.1109/EMBC60369.2026.11837681"}],"reviewStatus":"abstract","reviewLevel":"abstract","mainTextVerification":{"status":"pending"},"supplementVerification":{"status":"pending","files":[],"note":"未核完独立附件目录及内容。"},"editorialEn":{"reviewNote":"Title and abstract reviewed; full text and supplements pending. Conference publication: July 2026, day is a metadata placeholder.","methodsText":"Microstimulation and single-unit recordings in one participant with post-stroke aphasia.","finding":"Low-dimensional trajectories distinguished stimulation conditions despite heterogeneous unit responses.","novelty":"Single-participant evidence does not demonstrate language recovery."},"methodsText":"在一名卒中后失语参与者中结合微刺激与单单位记录。","finding":"尽管细胞反应各异，群体低维轨迹仍区分不同的刺激强度与频率。","novelty":"揭示单细胞差异与群体结构并存；单例不能证明语言改善。"},
     {"id":"31852759","pmid":"31852759","title":"Bidirectional Optogenetically-Induced Plasticity of Evoked Responses in the Rat Medial Prefrontal Cortex Can Impair or Enhance Cognitive Set-Shifting.","titleZh":"光诱导大鼠内侧前额叶双向可塑性改变认知转换","journal":"eNeuro","date":"2020-01-02","dateLabel":"ONLINE","url":"https://pubmed.ncbi.nlm.nih.gov/31852759/","doi":"10.1523/ENEURO.0363-19.2019","source":"curated","category":"Decision-making and reward","regions":["Thalamus","Prefrontal cortex (PFC)"],"regionSystems":["Thalamus","Prefrontal cortex (PFC)"],"species":["Rat (Rattus norvegicus)"],"behaviors":["Decision-making and reward","Affective and defensive behavior"],"methods":["Electrophysiological recording","Optogenetics","Behavioral assays"],"circuit":"MD thalamus → mPFC","circuitZh":"丘脑背内侧核至内侧前额叶","methodsText":"电生理记录、光遗传调控、行为测量。","finding":"长时程抑制损害规则转换，增强突触响应则纠正慢性应激相关缺陷。","novelty":"区分特定应激情境下的反应，能否推广到其他应激源仍待检验。","reviewStatus":"abstract","reviewLevel":"abstract","reviewSource":"https://pubmed.ncbi.nlm.nih.gov/31852759/","reviewSources":[{"label":"PubMed","url":"https://pubmed.ncbi.nlm.nih.gov/31852759/"},{"label":"PMC","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC6946542/"}],"reviewNote":"已逐篇核对 PubMed 题名和摘要。正文和独立补充材料待核验。 日期采用PMC正式电子发表日，PubMed另列2020-01-06。","verifiedOn":"2026-12-22","mainTextVerification":{"status":"pending"},"supplementVerification":{"status":"pending","files":[],"note":"尚未确认全部补充材料均已取得并核对。"},"editorialEn":{"methodsText":"Electrophysiological recording, Optogenetics, Behavioral assays.","finding":"Depressing the projection impaired set shifting. Potentiation reversed stress-related deficits.","novelty":"Responses to other stressors may differ from those tested.","reviewNote":"The PubMed title and abstract were checked. Full text and separate supplements await review. The date follows the PMC publication record. PubMed lists 2020-01-06."}},
     {"id":"31829477","pmid":"31829477","title":"Effects of choice on neuronal activity in anterior cingulate, prelimbic, and infralimbic cortices in the rat: Comparison of serial lever pressing with delayed nonmatching to position.","titleZh":"大鼠前扣带、前边缘和边缘下皮层的选择活动","journal":"The European journal of neuroscience","date":"2020-01-07","dateLabel":"ONLINE","url":"https://pubmed.ncbi.nlm.nih.gov/31829477/","doi":"10.1111/ejn.14643","source":"curated","category":"Decision-making and reward","regions":["Prefrontal cortex (PFC)"],"regionSystems":["Prefrontal cortex (PFC)"],"species":["Rat (Rattus norvegicus)"],"behaviors":["Learning and memory","Decision-making and reward"],"methods":["Electrophysiological recording","Behavioral assays"],"circuit":"ACC, PL and IL neurons","circuitZh":"前扣带、前边缘与边缘下神经元","methodsText":"电生理记录、行为测量。","finding":"与连续压杆相比，延迟选择任务募集更多事件响应细胞，并出现准备和延迟相关放电。","novelty":"群体记录揭示了活动与表型的联系，尚不能单凭相关性确认因果。","reviewStatus":"abstract","reviewLevel":"abstract","reviewSource":"https://pubmed.ncbi.nlm.nih.gov/31829477/","reviewSources":[{"label":"PubMed","url":"https://pubmed.ncbi.nlm.nih.gov/31829477/"}],"reviewNote":"已逐篇核对 PubMed 题名和摘要。正文和独立补充材料待核验。","verifiedOn":"2026-12-22","mainTextVerification":{"status":"pending"},"supplementVerification":{"status":"pending","files":[],"note":"尚未确认全部补充材料均已取得并核对。"},"editorialEn":{"methodsText":"Electrophysiological recording, Behavioral assays.","finding":"Delayed choice recruited more event-responsive neurons than serial pressing and elicited preparation and delay signals.","novelty":"Population recordings link activity to the phenotype but do not establish causation.","reviewNote":"The PubMed title and abstract were checked. Full text and separate supplements await review."}},
     {"id":"31913274","pmid":"31913274","title":"Dopamine transients do not act as model-free prediction errors during associative learning.","titleZh":"联想学习中的多巴胺瞬变不符合无模型预测误差","journal":"Nature communications","date":"2020-01-08","dateLabel":"ONLINE","url":"https://pubmed.ncbi.nlm.nih.gov/31913274/","doi":"10.1038/s41467-019-13953-1","source":"curated","category":"Decision-making and reward","regions":["Other / distributed networks"],"regionSystems":["Other / distributed networks"],"species":["Rat (Rattus norvegicus)"],"behaviors":["Learning and memory","Decision-making and reward"],"methods":["Optogenetics","Behavioral assays"],"circuit":"Dopamine neurons","circuitZh":"多巴胺神经元","methodsText":"光遗传调控、行为测量。","finding":"光激活后线索与后续事件建立关联，却未获得独立价值。","novelty":"干预的行为效应取决于所测任务，不能由此推定所有相似行为使用相同机制。","reviewStatus":"abstract","reviewLevel":"abstract","reviewSource":"https://pubmed.ncbi.nlm.nih.gov/31913274/","reviewSources":[{"label":"PubMed","url":"https://pubmed.ncbi.nlm.nih.gov/31913274/"},{"label":"PMC","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC6949299/"}],"reviewNote":"已逐篇核对 PubMed 题名和摘要。正文和独立补充材料待核验。","verifiedOn":"2026-12-22","mainTextVerification":{"status":"pending"},"supplementVerification":{"status":"pending","files":[],"note":"尚未确认全部补充材料均已取得并核对。"},"editorialEn":{"methodsText":"Optogenetics, Behavioral assays.","finding":"With optical activation, cues became associated with later events without acquiring intrinsic value.","novelty":"The behavioral effect was tested in a particular task. Other tasks may recruit different mechanisms.","reviewNote":"The PubMed title and abstract were checked. Full text and separate supplements await review."}},
@@ -40589,7 +40676,23 @@ window.ATLAS_PROVISIONAL=[{"pmid":"32709995","source":"provisional","title":"Fun
 #paper-list > .load-error{grid-column:1/-1;text-align:center;margin:40px 0;color:var(--muted)}
 #paper-list .load-error button{margin:12px auto;padding:10px 20px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 </style>
-</head>
+<script>
+/* Anonymous daily page counts. No cookies, identifiers, referrers or search terms. */
+(() => {
+  if (location.origin !== 'https://jingjiayu.github.io' || navigator.doNotTrack === '1' ||
+      navigator.globalPrivacyControl || navigator.webdriver) return;
+  function countView() {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', countView);
+    fetch('https://jiayu-page-counts.wwwwhale.chatgpt.site/circuit', {
+      method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
+      cache: 'no-store', redirect: 'error', keepalive: true
+    }).catch(() => {});
+  }
+  document.addEventListener('visibilitychange', countView);
+  countView();
+})();
+</script></head>
 <body class="library-page">
   <div class="page-shell">
     <header class="topbar" aria-label="站点导航">

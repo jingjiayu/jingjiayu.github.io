@@ -64,7 +64,23 @@
   <script defer src="./inventory-app.js"></script>
   <script defer src="./expanded-search.js"></script>
   <script defer src="./screening.js"></script>
-</head>
+<script>
+/* Anonymous daily page counts. No cookies, identifiers, referrers or search terms. */
+(() => {
+  if (location.origin !== 'https://jingjiayu.github.io' || navigator.doNotTrack === '1' ||
+      navigator.globalPrivacyControl || navigator.webdriver) return;
+  function countView() {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', countView);
+    fetch('https://jiayu-page-counts.wwwwhale.chatgpt.site/circuit', {
+      method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
+      cache: 'no-store', redirect: 'error', keepalive: true
+    }).catch(() => {});
+  }
+  document.addEventListener('visibilitychange', countView);
+  countView();
+})();
+</script></head>
 <body>
   <div class="page-shell">
     <header class="topbar" aria-label="站点导航">

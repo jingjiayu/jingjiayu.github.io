@@ -1234,6 +1234,85 @@ for(const [pmid,fields] of Object.entries(translations)){
  }
 ]);
    for(const tag of new Set(window.NOV23_PAPERS.flatMap(p=>p.species))) if(!window.ATLAS_TAXONOMY.species.includes(tag)) window.ATLAS_TAXONOMY.species.push(tag);
+   window.NOV23_PAPERS.push(...[
+ {
+  "pmid": "43159492",
+  "doi": "10.1126/sciadv.aef4346",
+  "title": "A microcircuit model for initiation and reward-dependent termination of hippocampal replay.",
+  "titleZh": "海马回放启动与奖赏依赖性终止的微环路模型",
+  "journal": "Science advances",
+  "date": "2026-12-09",
+  "dateLabel": "ONLINE",
+  "category": "Memory and sleep",
+  "species": [
+   "Rat (Rattus norvegicus)"
+  ],
+  "regions": [
+   "Hippocampal formation"
+  ],
+  "behaviors": [
+   "Learning and memory",
+   "Spatial navigation",
+   "Decision-making and reward"
+  ],
+  "methods": [
+   "Computational modeling and analysis",
+   "Electrophysiological recording"
+  ],
+  "circuit": "CA3 TORO cells → CCK basket cells → pyramidal cells; CA1 replay data",
+  "circuitZh": "CA3 的 TORO 细胞经 CCK 篮细胞调节锥体细胞；以 CA1 回放数据检验预测",
+  "methodsText": "模拟 CA3 锥体细胞及三类中间神经元，重新解码 5 只大鼠的 CA1 四极电极记录。",
+  "finding": "584 次回放中，止于当前奖赏位置的回放比止于其他情境奖赏位置或非奖赏位置的回放分别短 30 和 20 毫秒（中位数差）。",
+  "novelty": "模型把回放终止与 TORO 至 CCK 篮细胞突触的短时程抑制联系起来。CA1 数据支持时长预测，未直接检验该突触。",
+  "id": "43159492",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43159492/",
+  "source": "curated",
+  "subregions": [],
+  "reviewStatus": "full",
+  "reviewLevel": "full",
+  "verifiedOn": "2026-12-25",
+  "reviewSource": "https://doi.org/10.1126/sciadv.aef4346",
+  "reviewNote": "定向核对正式版 CA3 模型、CA1 解码、事件时长及局限，主图 1–8、补图 S1–S5。",
+  "reviewSources": [
+   {
+    "label": "PubMed",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/43159492/"
+   },
+   {
+    "label": "正式发表正文",
+    "url": "https://doi.org/10.1126/sciadv.aef4346"
+   },
+   {
+    "label": "PMC",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13850565/"
+   }
+  ],
+  "mainTextVerification": {
+   "status": "targeted_reviewed",
+   "source": "https://doi.org/10.1126/sciadv.aef4346",
+   "scope": "定向核对正式版 CA3 模型、CA1 解码、事件时长及局限，主图 1–8、补图 S1–S5。",
+   "checkedOn": "2026-12-25"
+  },
+  "supplementVerification": {
+   "status": "reviewed",
+   "checkedOn": "2026-12-25",
+   "files": [
+    "sciadv.aef4346_sm.pdf"
+   ],
+   "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13850565/#supplementary-materials",
+   "note": "唯一补充 PDF 共 6 页，已核 S1 单细胞拟合、S2–3 参数扫描、S4–5 奖赏位置与位置场密度对照。"
+  },
+  "regionSystems": [
+   "Hippocampal formation"
+  ],
+  "editorialEn": {
+   "reviewNote": "Selected results, methods, limitations and figures 1–8 and supplement S1–S5 reviewed.",
+   "methodsText": "CA3 simulations and Bayesian decoding of CA1 recordings from five rats.",
+   "finding": "Across 584 events, median replay duration at relevant rewards was 30 ms shorter than at irrelevant rewards and 20 ms shorter than elsewhere.",
+   "novelty": "The data support the duration prediction, not direct verification of short-term depression at TORO–CCK synapses."
+  }
+ }
+]);
    window.NOV23_ADDITIONS=(window.NOV23_PAPERS||[]).filter(p=>!window.CIRCUIT_PAPERS.some(q=>q.pmid===p.pmid||q.doi?.toLowerCase()===p.doi.toLowerCase()));
    window.CIRCUIT_PAPERS.push(...window.NOV23_ADDITIONS);
    for(const r of window.NOV23_STOCK||[]){

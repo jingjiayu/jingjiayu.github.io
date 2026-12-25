@@ -1,6 +1,6 @@
 """Mirror a verified published Sites checkout. Only write to the selected Atlas folder."""
 from pathlib import Path
-import argparse, concurrent.futures, re, subprocess, time, urllib.request
+import http.client, argparse, concurrent.futures, re, subprocess, time, urllib.request
 from urllib.parse import urljoin, urlsplit
 
 root = Path(__file__).resolve().parents[1]
@@ -45,6 +45,28 @@ require(not existing-files, "Review removed files before syncing")
 def mirror(f):
     data = (source/f).read_bytes()
     result = data.replace(origin.encode(),base.encode()) if f.endswith((".html",".xml",".txt",".js",".css")) else data
+    # Pages only. Verify the unmodified upstream bytes below.
+    if f.endswith('.html'):
+        marker = b'</head>'
+        require(result.count(marker)==1 and b'jiayu-page-counts.' not in result, 'Check HTML: '+f)
+        tag = b"""<script>
+/* Anonymous daily page counts. No cookies, identifiers, referrers or search terms. */
+(() => {
+  if (location.origin !== 'https://jingjiayu.github.io' || navigator.doNotTrack === '1' ||
+      navigator.globalPrivacyControl || navigator.webdriver) return;
+  function countView() {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', countView);
+    fetch('https://jiayu-page-counts.wwwwhale.chatgpt.site/SITE_KEY', {
+      method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
+      cache: 'no-store', redirect: 'error', keepalive: true
+    }).catch(() => {});
+  }
+  document.addEventListener('visibilitychange', countView);
+  countView();
+})();
+</script>""".replace(b'SITE_KEY',args.atlas.encode())
+        result = result.replace(marker,tag+marker)
     out = dest/f
     changed = not out.exists() or out.read_bytes()!=result
     if circuit or f.startswith("assets/") or f in ("index.html","en/index.html","zh/index.html","sitemap.xml"):
@@ -54,7 +76,7 @@ def mirror(f):
                 with urllib.request.urlopen(req,timeout=35) as response:
                     if response.url.startswith(origin) and response.read()==data:
                         break
-            except OSError:
+            except (OSError, http.client.IncompleteRead):
                 pass
             time.sleep(1+n)
         else:
