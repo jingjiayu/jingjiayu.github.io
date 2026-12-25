@@ -49,24 +49,8 @@ def mirror(f):
     # Pages only. Verify the unmodified upstream bytes below.
     if f.endswith('.html'):
         marker = b'</head>'
-        require(result.count(marker)==1 and b'jiayu-page-counts.' not in result, 'Check HTML: '+f)
-        tag = b"""<script>
-/* Anonymous daily page counts. No cookies, identifiers, referrers or search terms. */
-(() => {
-  if (location.origin !== 'https://jingjiayu.github.io' || navigator.doNotTrack === '1' ||
-      navigator.globalPrivacyControl || navigator.webdriver) return;
-  function countView() {
-    if (document.visibilityState !== 'visible') return;
-    document.removeEventListener('visibilitychange', countView);
-    fetch('https://jiayu-page-counts.wwwwhale.chatgpt.site/SITE_KEY', {
-      method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
-      cache: 'no-store', redirect: 'error', keepalive: true
-    }).catch(() => {});
-  }
-  document.addEventListener('visibilitychange', countView);
-  countView();
-})();
-</script>""".replace(b'SITE_KEY',args.atlas.encode())
+        require(result.count(marker)==1 and b'jiayu-page-counts.' not in result and b'pages-stats-v2.js' not in result, 'Check HTML: '+f)
+        tag = b"""<script defer src="/pages-stats-v2.js" data-site="SITE_KEY"></script><link rel="privacy-policy" href="/privacy.html">""".replace(b'SITE_KEY',args.atlas.encode())
         result = result.replace(marker,tag+marker)
     out = dest/f
     changed = not out.exists() or out.read_bytes()!=result
@@ -85,6 +69,7 @@ def mirror(f):
     if f.endswith(".html"):
         for ref in re.findall(r'(?:src|href)="([^"]+)"',result.decode()):
             if ref.startswith(("#","$","'","data:")): continue
+            if ref in ("/pages-stats-v2.js","/privacy.html"): continue
             u = urlsplit(urljoin(base+f,ref))
             if u.netloc!="jingjiayu.github.io" or u.path=="/": continue
             require(u.path.startswith("/"+slug+"/"), f+" invalid path: "+u.path)

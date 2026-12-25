@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>访问统计偏好 · Jiayu Jing</title>
+<style>body{font:17px/1.8 system-ui,sans-serif;max-width:620px;margin:10vh auto;padding:20px;color:#142943;background:#f3f7fc}button{background:#1459a8;color:white;border:0;padding:12px 16px;font:inherit;cursor:pointer;border-radius:6px}strong{color:#006954}small{display:block;margin:24px 0}</style>
+<h1>访问统计偏好</h1><strong id="state" role="status"></strong>
+<p>此设置同时适用于 Jiayu Jing 个人主页、Neural Circuit Atlas 和 Neural Organoid Atlas 的 GitHub Pages 版本。换浏览器、使用隐私窗口或清除网站数据后需重新设置。</p>
+<button id="toggle"></button>
+<p>本站按北京时间统计浏览量、独立浏览器数、来源类别和大致国家或地区。随机标识保存在此浏览器中，有效期 90 天。统计库使用加密密钥生成去重标记，不记录原始标识、IP、搜索词或完整来源网址。设置仅影响后续访问。</p>
+<small>Analytics preferences · A random 90-day browser ID estimates unique visitors. Only a keyed tag, daily counts, referral categories and approximate country or region are used. Opt out for this browser across all three sites.</small>
+<script>
+function render(value){
+ try{
+ if(value){localStorage.setItem('jj.exclude',value);localStorage.removeItem('jj.visitor')}
+ const off=localStorage.getItem('jj.exclude')==='yes';
+ document.querySelector('#state').textContent=off?'已排除此浏览器 · Excluded':'尚未排除此浏览器 · Not excluded';
+ const b=document.querySelector('#toggle');b.textContent=off?'恢复统计 · Resume':'排除此浏览器 · Opt out';b.onclick=()=>render(off?'no':'yes')
+ }catch{document.querySelector('#state').textContent='浏览器禁止本地存储，无法保存偏好。'}
+}
+render(location.hash==='#exclude'?'yes':null);history.replaceState(null,'',location.pathname)
+</script></html>

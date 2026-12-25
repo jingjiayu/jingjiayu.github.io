@@ -58,23 +58,7 @@ main {position:relative;z-index:1}
   </style>
   <script src="./assets/whale-motion.js?v=952bf07225" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Jiayu Jing", "jobTitle": "MSc in Neurobiology", "description": "Jiayu Jing is an MSc student in Neurobiology at Fudan University studying neural circuits, adaptive behavior, and metabolic neuropathology.", "affiliation": {"@type": "EducationalOrganization", "name": "Institutes of Brain Science", "parentOrganization": {"@type": "CollegeOrUniversity", "name": "Fudan University"}}, "url": "https://jingjiayu.github.io/", "sameAs": ["https://orcid.org/0009-0007-9386-9256", "https://github.com/jingjiayu"], "image": "https://jingjiayu.github.io/assets/jiayu-jing.webp"}</script>
-<script>
-/* Anonymous daily page counts. No cookies, identifiers, referrers or search terms. */
-(() => {
-  if (location.origin !== 'https://jingjiayu.github.io' || navigator.doNotTrack === '1' ||
-      navigator.globalPrivacyControl || navigator.webdriver) return;
-  function countView() {
-    if (document.visibilityState !== 'visible') return;
-    document.removeEventListener('visibilitychange', countView);
-    fetch('https://jiayu-page-counts.wwwwhale.chatgpt.site/home', {
-      method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
-      cache: 'no-store', redirect: 'error', keepalive: true
-    }).catch(() => {});
-  }
-  document.addEventListener('visibilitychange', countView);
-  countView();
-})();
-</script>
+<script defer src="/pages-stats-v2.js" data-site="home"></script><link rel="privacy-policy" href="/privacy.html">
 </head>
 <body id="top">
   <canvas class="pelagic" aria-hidden="true"></canvas>
