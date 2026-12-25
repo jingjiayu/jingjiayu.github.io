@@ -28,7 +28,8 @@ require(not dest.is_symlink() and not any(p.is_symlink() for p in dest.rglob("*"
 tracked = set(git("ls-files").splitlines())
 circuit = args.atlas == "circuit"
 if circuit:
-    files = {"index.html","inventory.html","offline.html"}
+    # Retain archived data assets independently of the visible inventory.
+    files = {"index.html","inventory.html","offline.html","screening.js","expanded-search.js"}
     for name in sorted(files):
         files.update(re.findall(r'(?:src|href)="\./([a-zA-Z0-9.-]+\.(?:js|css|ico|svg|html))', (source/name).read_text()))
     files.update(f for f in tracked if re.fullmatch(r"screening/(?:20\d\d\.json|manifest\.json|all-hits\.csv)", f))
