@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jingjiayu.github.io/neural-circuit-atlas/sitemap.xml

@@ -295,7 +295,7 @@
   function paperBottom(p){
     return `<div class="paper-bottom">
         <a href="${rules.articleUrl(p.pmid)}" target="_blank" rel="noopener noreferrer">查看 PubMed ↗</a>
-        <span>PMID ${esc(p.pmid)}</span>
+        <a href="./papers/${esc(p.pmid)}/">PMID ${esc(p.pmid)}</a>
         <span class="doi">DOI ${esc(p.doi)}</span>
         <button type="button" class="save-paper" data-save-pmid="${esc(p.pmid)}" aria-pressed="${favorites.has(p.pmid)}">${favorites.has(p.pmid)?'已收藏':'收藏'}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button></div>`;
   }

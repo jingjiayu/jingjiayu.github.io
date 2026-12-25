@@ -30,7 +30,9 @@ circuit = args.atlas == "circuit"
 if circuit:
     # Retain archived data assets independently of the visible inventory.
     files = {"index.html","inventory.html","offline.html","screening.js","expanded-search.js"}
-    for name in sorted(files):
+    files.update({'robots.txt','sitemap.xml','reader.css'})
+    files.update(f for f in tracked if re.fullmatch(r'papers/[0-9]+/index\.html|topics/(?:(?:regions|methods|behaviors)/[a-z0-9-]+/(?:page-[1-9][0-9]*/)?)?index\.html',f))
+    for name in ('index.html','inventory.html','offline.html'):
         files.update(re.findall(r'(?:src|href)="\./([a-zA-Z0-9.-]+\.(?:js|css|ico|svg|html))', (source/name).read_text()))
     files.update(f for f in tracked if re.fullmatch(r"screening/(?:20\d\d\.json|manifest\.json|all-hits\.csv)", f))
     files.update(f for f in tracked if re.fullmatch(r"catalog/(?:page-[1-9]\d*|manifest|filters|search-(?:en|both))\.json", f))
@@ -54,7 +56,7 @@ def mirror(f):
         result = result.replace(marker,tag+marker)
     out = dest/f
     changed = not out.exists() or out.read_bytes()!=result
-    if circuit or f.startswith("assets/") or f in ("index.html","en/index.html","zh/index.html","sitemap.xml"):
+    if (circuit and not f.startswith(("papers/","topics/"))) or f in ("papers/40550863/index.html","topics/index.html","topics/regions/mammillary-complex/index.html") or f.startswith("assets/") or f in ("index.html","en/index.html","zh/index.html","sitemap.xml"):
         for n in range(3):
             try:
                 req = urllib.request.Request(origin+f, headers={"Cache-Control":"no-cache"})
@@ -67,6 +69,9 @@ def mirror(f):
         else:
             raise ValueError("Published content mismatch: "+f)
     if f.endswith(".html"):
+        if circuit and f.startswith(("papers/","topics/")):
+            require(('href="'+base+f[:-10]+'"').encode() in data, 'Missing canonical: '+f)
+            require(b'<script ' not in data.replace(b'<script type="application/ld+json">',b'') and b'<script>' not in data,'Unexpected active content: '+f)
         for ref in re.findall(r'(?:src|href)="([^"]+)"',result.decode()):
             if ref.startswith(("#","$","'","data:")): continue
             if ref in ("/pages-stats-v2.js","/privacy.html"): continue

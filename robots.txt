@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Sitemap: https://jingjiayu.github.io/sitemap.xml
+Sitemap: https://jingjiayu.github.io/neural-circuit-atlas/sitemap.xml
 Sitemap: https://jingjiayu.github.io/neural-organoid-atlas/sitemap.xml
