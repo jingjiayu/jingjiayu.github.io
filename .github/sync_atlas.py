@@ -1,6 +1,6 @@
 """Mirror a verified published Sites checkout. Only write to the selected Atlas folder."""
 from pathlib import Path
-import http.client, argparse, concurrent.futures, re, subprocess, time, urllib.request
+import json, http.client, argparse, concurrent.futures, re, subprocess, time, urllib.request
 from urllib.parse import urljoin, urlsplit
 
 root = Path(__file__).resolve().parents[1]
@@ -75,6 +75,13 @@ def mirror(f):
         for ref in re.findall(r'(?:src|href)="([^"]+)"',result.decode()):
             if ref.startswith(("#","$","'","data:")): continue
             if ref in ("/pages-stats-v2.js","/privacy.html"): continue
+            if circuit and f == "offline.html" and ref == "./papers/${esc(p.pmid)}/":
+                # The offline renderer constructs this URL for each catalogue PMID.
+                for shard in sorted(f for f in files if f.startswith("catalog/page-")):
+                    for paper in json.loads((source/shard).read_bytes())["rows"]["records"]:
+                        pid = str(paper["pmid"])
+                        require(re.fullmatch("[0-9]+", pid) and "papers/"+pid+"/index.html" in files, "Missing reading page for "+pid)
+                continue
             u = urlsplit(urljoin(base+f,ref))
             if u.netloc!="jingjiayu.github.io" or u.path=="/": continue
             require(u.path.startswith("/"+slug+"/"), f+" invalid path: "+u.path)

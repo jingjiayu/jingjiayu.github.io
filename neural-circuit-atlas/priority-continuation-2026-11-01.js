@@ -1313,6 +1313,157 @@ for(const [pmid,fields] of Object.entries(translations)){
   }
  }
 ]);
+   window.NOV23_PAPERS.push(...[
+ {
+  "pmid": "43235225",
+  "doi": "10.1186/s13020-026-01549-z",
+  "title": "DPCRF-DMH pathway contributes to the ameliorative effect of PC6 electroacupuncture on stress-induced tachycardia in rats.",
+  "titleZh": "背侧脚皮层 CRF 神经元至下丘脑背内侧核通路参与内关电针对大鼠应激性心动过速的缓解",
+  "journal": "Chinese medicine",
+  "date": "2026-12-23",
+  "dateLabel": "ONLINE",
+  "category": "Homeostasis and motivation",
+  "species": [
+   "Rat (Rattus norvegicus)"
+  ],
+  "regions": [
+   "Prefrontal cortex (PFC)",
+   "Hypothalamus"
+  ],
+  "behaviors": [
+   "Homeostatic and autonomic regulation"
+  ],
+  "methods": [
+   "Neuroanatomical tract-tracing techniques",
+   "Chemogenetics",
+   "Pharmacological perturbation",
+   "Histology and structural imaging",
+   "Physical stimulation"
+  ],
+  "circuit": "Dorsal peduncular CRF neurons → dorsomedial hypothalamus (DMH)",
+  "circuitZh": "背侧脚皮层 CRF 神经元投射至下丘脑背内侧核",
+  "methodsText": "在雄性大鼠中结合投射示踪、细胞活动标记、化学遗传干预和心电记录，比较应激与电针条件。",
+  "finding": "抑制投射细胞或阻断靶区 CRF 受体可减轻心动过速；电针后再抑制未见额外降幅。",
+  "novelty": "将皮层投射与自主反应联系起来；外周传入及下游多级通路仍是推测。",
+  "id": "43235225",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43235225/",
+  "source": "curated",
+  "subregions": [],
+  "reviewStatus": "full",
+  "reviewLevel": "full",
+  "verifiedOn": "2026-12-26",
+  "reviewSource": "https://doi.org/10.1186/s13020-026-01549-z",
+  "reviewNote": "正式正文：投射定位、心电指标、受体干预与讨论，图1–6；末段下行路径为模型。",
+  "reviewSources": [
+   {
+    "label": "PubMed",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/43235225/"
+   },
+   {
+    "label": "正式发表正文",
+    "url": "https://doi.org/10.1186/s13020-026-01549-z"
+   },
+   {
+    "label": "PMC",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13897831/"
+   }
+  ],
+  "mainTextVerification": {
+   "status": "targeted_reviewed",
+   "source": "https://doi.org/10.1186/s13020-026-01549-z",
+   "scope": "正式正文：投射定位、心电指标、受体干预与讨论，图1–6；末段下行路径为模型。",
+   "checkedOn": "2026-12-26"
+  },
+  "supplementVerification": {
+   "status": "pending",
+   "note": "PMC 正文未列独立附件，待出版方确认。",
+   "files": [],
+   "checkedOn": "2026-12-26"
+  },
+  "regionSystems": [
+   "Prefrontal cortex (PFC)",
+   "Hypothalamus"
+  ],
+  "editorialEn": {
+   "reviewNote": "Targeted review of ECG, projection and receptor results, Figs 1–6.",
+   "methodsText": "Tracing, activity markers, chemogenetics and ECG in male rats under stress with or without electroacupuncture.",
+   "finding": "Projection inhibition or local receptor blockade attenuated tachycardia. Inhibition after stimulation produced no further reduction.",
+   "novelty": "Peripheral afferents and the proposed descending chain remain unresolved."
+  }
+ },
+ {
+  "pmid": "43193653",
+  "doi": "10.1007/s00018-026-06304-z",
+  "title": "Regional differences in dendritic spine morphology and innervation of the trisynaptic circuit of a mouse model of GSK-3β overexpression.",
+  "titleZh": "GSK-3β 过表达小鼠三突触环路中树突棘形态和神经支配的区域差异",
+  "journal": "Cellular and molecular life sciences : CMLS",
+  "date": "2026-09-22",
+  "dateLabel": "ONLINE",
+  "category": "Structure and computation",
+  "species": [
+   "Mouse (Mus musculus)"
+  ],
+  "regions": [
+   "Hippocampal formation",
+   "Entorhinal & parahippocampal regions"
+  ],
+  "behaviors": [],
+  "methods": [
+   "Histology and structural imaging",
+   "Genetic and molecular methods"
+  ],
+  "circuit": "Entorhinal and hippocampal CA3/CA1 dendritic compartments",
+  "circuitZh": "内嗅皮层与海马 CA3、CA1 神经元的不同树突区段",
+  "methodsText": "分区测量顶树突与基底树突的棘密度和形态，比较兴奋性及抑制性末梢标记。",
+  "finding": "CA1 两类树突棘密度均下降，所在层的 VGlut1 标记面积也减少；内嗅皮层未见显著的总棘密度差异。",
+  "novelty": "区分了区域和树突区段的易感性；末梢标记不能直接说明突触传递强度。",
+  "id": "43193653",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43193653/",
+  "source": "curated",
+  "subregions": [],
+  "reviewStatus": "full",
+  "reviewLevel": "full",
+  "verifiedOn": "2026-12-26",
+  "reviewSource": "https://doi.org/10.1007/s00018-026-06304-z",
+  "reviewNote": "正式正文：形态测量、分区比较与统计，主图1–4、补图1–6；统计工作簿待核。",
+  "reviewSources": [
+   {
+    "label": "PubMed",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/43193653/"
+   },
+   {
+    "label": "正式发表正文",
+    "url": "https://doi.org/10.1007/s00018-026-06304-z"
+   },
+   {
+    "label": "PMC",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13874035/"
+   }
+  ],
+  "mainTextVerification": {
+   "status": "targeted_reviewed",
+   "source": "https://doi.org/10.1007/s00018-026-06304-z",
+   "scope": "正式正文：形态测量、分区比较与统计，主图1–4、补图1–6；统计工作簿待核。",
+   "checkedOn": "2026-12-26"
+  },
+  "supplementVerification": {
+   "status": "pending",
+   "note": "已读补图1–6；第7项统计工作簿未核完。",
+   "files": [],
+   "checkedOn": "2026-12-26"
+  },
+  "regionSystems": [
+   "Hippocampal formation",
+   "Entorhinal & parahippocampal regions"
+  ],
+  "editorialEn": {
+   "reviewNote": "Morphometry, regional statistics, Figs 1–4 and supplementary Figs 1–6 reviewed; workbook pending.",
+   "methodsText": "Apical and basal spines and terminal markers were quantified by region.",
+   "finding": "CA1 spine density and VGlut1 coverage decreased in both compartments; entorhinal spine density showed no significant difference.",
+   "novelty": "Regional structural vulnerability does not establish altered synaptic efficacy."
+  }
+ }
+]);
    window.NOV23_ADDITIONS=(window.NOV23_PAPERS||[]).filter(p=>!window.CIRCUIT_PAPERS.some(q=>q.pmid===p.pmid||q.doi?.toLowerCase()===p.doi.toLowerCase()));
    window.CIRCUIT_PAPERS.push(...window.NOV23_ADDITIONS);
    for(const r of window.NOV23_STOCK||[]){
