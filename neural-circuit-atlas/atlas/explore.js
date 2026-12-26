@@ -119,7 +119,7 @@
     const v=view();
     nav();
     document.title=pair(titles[v])+' | Neural Circuit Atlas';
-    const compact=typeof matchMedia==='function'&&matchMedia('(max-width: 760px)').matches;
+    const compact=typeof matchMedia==='function'&&matchMedia('(max-width: 1080px)').matches;
     const placeholder=compact?choose('Title, circuit or PMID','标题、环路或 PMID'):choose('Title, circuit, journal, PMID or DOI','标题、环路、期刊、PMID 或 DOI');
     $('#nav-search').href=href('literature').split('#')[0]+'#explore';
     const papersOpen=!!get('q')||$('.find-toggle')?.getAttribute('aria-expanded')==='true';
