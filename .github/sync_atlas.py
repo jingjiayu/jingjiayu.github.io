@@ -1,6 +1,6 @@
 """Mirror a verified published Sites checkout. Only write to the selected Atlas folder."""
 from pathlib import Path
-import json, http.client, argparse, concurrent.futures, re, subprocess, time, urllib.request
+import hashlib, json, http.client, argparse, concurrent.futures, re, subprocess, time, urllib.request
 from urllib.parse import urljoin, urlsplit
 
 root = Path(__file__).resolve().parents[1]
@@ -9,6 +9,7 @@ arg.add_argument("atlas", choices=["circuit", "organoid"])
 arg.add_argument("checkout", type=Path)
 arg.add_argument("published_sha")
 arg.add_argument("published_file_count", type=int, help="Sites archive count including hosting.json")
+arg.add_argument("--offline-dist", type=Path, help="Verify a local runtime copy in a disconnected staging branch, with no network requests")
 args = arg.parse_args()
 source = args.checkout.resolve()
 slug = f"neural-{args.atlas}-atlas"
@@ -27,13 +28,47 @@ require(git("rev-parse","HEAD")==args.published_sha and not git("status","--porc
 require(not dest.is_symlink() and not any(p.is_symlink() for p in dest.rglob("*")), "Unsafe destination")
 tracked = set(git("ls-files").splitlines())
 circuit = args.atlas == "circuit"
+integrated = circuit and "atlas.html" in tracked
+retirable = {}
+if args.offline_dist is not None:
+    def local_git(*cmd):
+        return subprocess.check_output(["git", "-C", root, *cmd], text=True).strip()
+    require(integrated and local_git("branch","--show-current").startswith("staging/") and
+            not local_git("remote"), "Offline mode requires a disconnected Pages staging checkout")
+    staged = args.offline_dist.resolve()
+    require(staged.is_dir() and not staged.is_relative_to(root), "Invalid offline input")
+if integrated:
+    # This exact set of redundant script copies can retire only when the v271
+    # hashes still match. New assets and editorial changes require review.
+    retirable = json.loads((root/".github/circuit-offline-v271.json").read_text())
+    require(len(retirable)==40 and all(re.fullmatch(r"[a-z0-9.-]+\.js", f) for f in retirable), "Invalid v271 duplicates")
+    require(set(json.loads((source/"scripts/offline-only.json").read_text()))==set(retirable)
+            and set(retirable)<=tracked, "Review offline source list")
+    template = re.compile(r'  <!-- Inert source order[^\n]*-->\s*<template id="offline-scripts">([\s\S]*?)</template>\s*')
+    raw = (source/'index.html').read_text()
+    homepage, n = template.subn('',raw)
+    require(n==1, "Unexpected offline template")
+    names = set(re.findall(r'<script defer src="\./([^"]+)"',template.search(raw)[1]))
+    require(names==set(retirable)|{'language.js','app.js','pubmed.js'}, "Unexpected script in template")
+    require(not re.search(r'<script\b[^>]*\bsrc=', (source/"offline.html").read_text(), re.I), "Offline export must be self-contained")
+
+def public_data(f):
+    if integrated and f=="index.html":
+        return homepage.encode()
+    return (source/f).read_bytes()
+
 if circuit:
     # Retain archived data assets independently of the visible inventory.
     files = {"index.html","inventory.html","offline.html","screening.js","expanded-search.js"}
     files.update({'robots.txt','sitemap.xml','reader.css'})
     files.update(f for f in tracked if re.fullmatch(r'papers/[0-9]+/index\.html|topics/(?:(?:regions|methods|behaviors)/[a-z0-9-]+/(?:page-[1-9][0-9]*/)?)?index\.html',f))
+    if integrated:
+        files.add('atlas.html')
+        files.update('atlas/'+n for n in ('abc.json allen.json ibl.json ccf-zh.json ccf.json ccf.bin '
+            'ccf.css ccf.js explore.js guide.js locale.js network.js references.js shared.js style.css '
+            'sources.html catalog-zh.bin evidence.bin matches.bin').split())
     for name in ('index.html','inventory.html','offline.html'):
-        files.update(re.findall(r'(?:src|href)="\./([a-zA-Z0-9.-]+\.(?:js|css|ico|svg|html))', (source/name).read_text()))
+        files.update(re.findall(r'(?:src|href)="\./([a-zA-Z0-9.-]+\.(?:js|css|ico|svg|html))', public_data(name).decode()))
     files.update(f for f in tracked if re.fullmatch(r"screening/(?:20\d\d\.json|manifest\.json|all-hits\.csv)", f))
     files.update(f for f in tracked if re.fullmatch(r"catalog/(?:page-[1-9]\d*|manifest|filters|search-(?:en|both))\.json", f))
 else:
@@ -44,9 +79,17 @@ else:
 require(len(files)+1 == args.published_file_count, f"Review file set: {len(files)} static files")
 require(all((source/f).is_file() and (source/f).resolve()==source/f for f in files), "Missing or linked input")
 existing = {f.relative_to(dest).as_posix() for f in dest.rglob("*") if f.is_file()}
-require(not existing-files, "Review removed files before syncing")
+if circuit:
+    require(files<=tracked and not files.intersection(retirable), "Unknown dependency or offline script exposed")
+if args.offline_dist is not None:
+    require({p.relative_to(staged).as_posix() for p in staged.rglob("*") if p.is_file()}==files, "Staging file set differs")
+retire = existing-files
+require(retire <= set(retirable), "Review removed files before syncing")
+for f in retire:
+    require(hashlib.sha256((dest/f).read_bytes()).hexdigest()==retirable[f], "Preserve modified file: "+f)
+
 def mirror(f):
-    data = (source/f).read_bytes()
+    data = public_data(f)
     result = data.replace(origin.encode(),base.encode()) if f.endswith((".html",".xml",".txt",".js",".css")) else data
     # Pages only. Verify the unmodified upstream bytes below.
     if f.endswith('.html'):
@@ -56,7 +99,9 @@ def mirror(f):
         result = result.replace(marker,tag+marker)
     out = dest/f
     changed = not out.exists() or out.read_bytes()!=result
-    if (circuit and not f.startswith(("papers/","topics/"))) or f in ("papers/40550863/index.html","topics/index.html","topics/regions/mammillary-complex/index.html") or f.startswith("assets/") or f in ("index.html","en/index.html","zh/index.html","sitemap.xml"):
+    if args.offline_dist is not None:
+        require((staged/f).resolve()==staged/f and (staged/f).read_bytes()==data, "Offline staging mismatch: "+f)
+    elif (circuit and not f.startswith(("papers/","topics/"))) or f in ("papers/40550863/index.html","topics/index.html","topics/regions/mammillary-complex/index.html") or f.startswith("assets/") or f in ("index.html","en/index.html","zh/index.html","sitemap.xml"):
         for n in range(3):
             try:
                 req = urllib.request.Request(origin+f, headers={"Cache-Control":"no-cache"})
@@ -69,6 +114,9 @@ def mirror(f):
         else:
             raise ValueError("Published content mismatch: "+f)
     if f.endswith(".html"):
+        if integrated and f in ("atlas.html","atlas/sources.html"):
+            require(('rel="canonical" href="'+base+f+'"').encode() in data, 'Missing canonical: '+f)
+            require(b'noindex' not in data and b'<!-- header -->' not in data, 'Incomplete Atlas page')
         if circuit and f.startswith(("papers/","topics/")):
             require(('href="'+base+f[:-10]+'"').encode() in data, 'Missing canonical: '+f)
             # Static reading pages share the homepage controls. Permit only
@@ -99,4 +147,8 @@ with concurrent.futures.ThreadPoolExecutor(5) as pool:
 for out,data in changes:
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_bytes(data)
-print(slug,len(files),"files checked,",len(changes),"updated")
+# Every source, URL, checksum and link has been checked before retirement.
+for f in sorted(retire):
+    (dest/f).unlink()
+print(slug,len(files),"files checked,",len(changes),"updated,",len(retire),"offline duplicates retired",
+      "(offline, local only)" if args.offline_dist is not None else "")
