@@ -41,6 +41,8 @@
     return link.href;
   }
   function nav(){
+    const back = document.querySelector('.site-footer [data-results]');
+    if (back && get('view')) back.href = href('literature').split('#')[0]+'#explore';
     document.querySelectorAll('.nca-nav a').forEach(a=>{
       a.href=href(a.dataset.view);
       if(a.dataset.view===(get('view')||'literature'))a.setAttribute('aria-current','page');

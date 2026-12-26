@@ -55,10 +55,6 @@
     }
     header.querySelectorAll('[data-lang]').forEach(b =>
       b.setAttribute('aria-pressed', String((b.dataset.lang === 'en') === en)));
-    document.querySelectorAll('[data-page-jump]').forEach(b => {
-      const top = b.dataset.pageJump === 'top';
-      b.setAttribute('aria-label', en ? (top ? 'Back to top' : 'Go to bottom') : (top ? '返回顶部' : '跳到底部'));
-    });
     if (root.dataset.titleEn) document.title = en ? root.dataset.titleEn : root.dataset.titleBoth;
   }
   function updateLink(a) {
@@ -108,6 +104,65 @@
       document.head.append(script);
     }
   }
+  // Keep the static reader links available with scripts disabled. Enhance all
+  // shells here so that even older permanent links share the same controls.
+  function installFooter() {
+    const shell = document.querySelector('.page-shell');
+    if (!shell || shell.querySelector('.site-footer')) return;
+    const footer = shell.querySelector('footer.footer,footer.reader-footer') || document.createElement('footer');
+    const credit = footer.querySelector('a[href="https://jingjiayu.github.io/"]');
+    if (credit) shell.querySelector('.reader-links')?.append(credit);
+    const nav = document.createElement('nav');
+    nav.lang = 'en';
+    nav.setAttribute('aria-label','Footer navigation');
+    const home = !online || !path || path === 'index.html';
+    for (const [label, target, active] of [
+      ['BACK', home ? '#explore' : 'index.html#explore', false],
+      ['INVENTORY', 'inventory.html', path === 'inventory.html'],
+      ['TOPICS', 'topics/', /^topics\/(?:index\.html)?$/.test(path)]
+    ]) {
+      const link = document.createElement('a');
+      link.className = 'footer-brand';
+      link.textContent = label;
+      link.href = target[0] === '#' ? target : new URL(target, base).href;
+      if (active) link.setAttribute('aria-current','page');
+      if (label === 'BACK') {
+        link.dataset.results = '';
+        link.title = 'Back to literature search';
+      }
+      nav.append(link);
+    }
+    footer.className = 'footer site-footer';
+    footer.replaceChildren(nav);
+    if (!footer.isConnected) shell.append(footer);
+
+    let jumps = document.querySelector('.page-jumps');
+    if (!jumps) {
+      jumps = document.createElement('nav');
+      jumps.className = 'page-jumps';
+      for (const [direction,arrow] of [['top','M12 20V4m-7 7 7-7 7 7'],['bottom','M12 4v16m-7-7 7 7 7-7']]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'nav-icon';
+        button.dataset.pageJump = direction;
+        button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+arrow+'"/></svg>';
+        jumps.append(button);
+      }
+      document.body.append(jumps);
+    }
+    syncJumps();
+  }
+  function syncJumps() {
+    const en = root.lang === 'en';
+    const nav = document.querySelector('.page-jumps');
+    if (!nav) return;
+    nav.setAttribute('aria-label', en ? 'Page navigation' : '页面跳转');
+    nav.querySelectorAll('button').forEach(button => {
+      const top = button.dataset.pageJump === 'top';
+      button.title = en ? (top ? 'Back to top' : 'Go to bottom') : (top ? '返回顶部' : '跳到底部');
+      button.setAttribute('aria-label',button.title);
+    });
+  }
   function syncLinks() {
     document.querySelectorAll('a[href]').forEach(updateLink);
   }
@@ -135,6 +190,7 @@
     rememberLanguage();
     apply(theme);
     if (reader) syncReader();
+    syncJumps();
     syncLinks();
   });
   apply(theme);
@@ -152,6 +208,7 @@
     } catch (_) {}
   });
   document.addEventListener('DOMContentLoaded', () => {
+    installFooter();
     installNavigation();
     if (reader) {
       document.querySelectorAll('[data-lang]').forEach(button => button.addEventListener('click', () => {

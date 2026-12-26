@@ -51,7 +51,7 @@
       if(!['SCRIPT','STYLE'].includes(n.parentNode.nodeName))update(n,'');
     }
     container.querySelectorAll('[title],[placeholder],[aria-label],meta[name=description]').forEach(el=>{
-      if(el.closest('.nca-nav,.nca-links,.nca-tag,#nca-active,.language,[data-zh]'))return;
+      if(el.closest('.nca-nav,.nca-links,.nca-tag,#nca-active,.language,.page-jumps,.site-footer,[data-zh]'))return;
       for(const key of ['title','placeholder','aria-label','content'])update(el,key);
     });
   };
