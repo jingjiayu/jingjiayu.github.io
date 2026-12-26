@@ -14231,7 +14231,7 @@ window.ATLAS_PROVISIONAL=[{"pmid":"35101519","source":"provisional","title":"Mon
     const label = fig==='2, ED5' ? 'Fig. 2 and Extended Data Fig. 5' : fig ? (fig.includes(',')?'Figs. ':'Fig. ')+fig : 'figure legend';
     const note = '已核对正式正文及'+tag+'。'+zh+'。';
     const noteEn = 'Checked the published article and '+label+'. '+en+'.';
-    const source = {label:url.includes('pmc.ncbi.nlm.nih.gov/')?'PMC':/https:\/\/(?:doi\.org|www\.cambridge\.org|iopscience\.iop\.org|www\.jstage\.jst\.go\.jp|ane\.pl|journals\.pan\.pl|www\.frontiers)/i.test(url)?'Journal':'Repository',url};
+    const source = {label:url.includes('pmc.ncbi.nlm.nih.gov/')?'PMC':/https:\/\/(?:ieeexplore\.ieee\.org|doi\.org|www\.cambridge\.org|iopscience\.iop\.org|www\.jstage\.jst\.go\.jp|ane\.pl|journals\.pan\.pl|www\.frontiers)/i.test(url)?'Journal':'Repository',url};
     const sources = Array.from(p.reviewSources||[]);
     if (!sources.some(s=>s.url===url)) sources.push(source);
     p.reviewStatus=p.reviewLevel='full';
