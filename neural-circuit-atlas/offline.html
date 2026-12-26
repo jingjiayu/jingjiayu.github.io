@@ -25,7 +25,8 @@
   const root = document.documentElement;
   if (!root) return;
   // Carry explicit choices only across links within this atlas, never across fresh entries.
-  const base = new URL('./', location.href);
+  const base = new URL('./', document.currentScript?.src || location.href);
+  const reader = root.hasAttribute('data-reader');
   const navigation = performance.getEntriesByType('navigation')[0];
   const referrer = document.referrer && new URL(document.referrer);
   const internal = navigation?.type !== 'reload' && referrer &&
@@ -37,11 +38,66 @@
     sessionStorage.setItem(key, theme);
   } catch (_) {}
   const params = new URL(location.href);
-  if (internal && params.searchParams.get('lang') === 'en') {
-    root.lang = 'en';
-  } else if (params.searchParams.has('lang') && /^https?:$/.test(params.protocol)) {
-    params.searchParams.delete('lang');
-    try { history.replaceState(null, '', params); } catch (_) {}
+  let initial = 'both';
+  if (internal) {
+    initial = params.searchParams.get('lang');
+    if (!initial) {
+      try { initial = sessionStorage.getItem('circuit-visit-lang'); } catch (_) {}
+    }
+  }
+  function rememberLanguage() {
+    const lang = root.lang === 'en' ? 'en' : 'both';
+    try { sessionStorage.setItem('circuit-visit-lang', lang); } catch (_) {}
+    if (!/^https?:$/.test(location.protocol)) return;
+    const url = new URL(location.href);
+    if (lang === 'en') url.searchParams.set('lang', lang);
+    else url.searchParams.delete('lang');
+    if (url.href !== location.href) {
+      try { history.replaceState(history.state, '', url); } catch (_) {}
+    }
+  }
+  root.lang = initial === 'en' ? 'en' : 'zh-CN';
+  rememberLanguage();
+  function syncReader() {
+    const en = root.lang === 'en';
+    const header = document.querySelector('.topbar');
+    header.setAttribute('aria-label', en ? 'Site navigation' : '站点导航');
+    header.querySelector('.whale-logo').setAttribute('aria-label', en ? 'Neural Circuit Atlas' : '神经环路图谱');
+    for (const [id, cn, label] of [
+      ['nav-search', '搜索', 'Search'],
+      ['nav-favorites', '收藏夹 · 本设备保存', 'Favorites on this device']
+    ]) {
+      const link = document.getElementById(id);
+      link.title = en ? label : cn;
+      link.setAttribute('aria-label', link.title);
+    }
+    header.querySelectorAll('[data-lang]').forEach(b =>
+      b.setAttribute('aria-pressed', String((b.dataset.lang === 'en') === en)));
+    document.querySelectorAll('[data-page-jump]').forEach(b => {
+      const top = b.dataset.pageJump === 'top';
+      b.setAttribute('aria-label', en ? (top ? 'Back to top' : 'Go to bottom') : (top ? '返回顶部' : '跳到底部'));
+    });
+    if (root.dataset.titleEn) document.title = en ? root.dataset.titleEn : root.dataset.titleBoth;
+  }
+  function updateLink(a) {
+    if (!a || !/^https?:$/.test(base.protocol) || a.getAttribute('href').startsWith('#')) return;
+    const url = new URL(a.href);
+    if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return;
+    const rel = url.pathname.slice(base.pathname.length);
+    if (!/^(?:index\.html|inventory\.html|(?:papers|topics)\/.*)?$/.test(rel)) return;
+    if (root.lang === 'en') url.searchParams.set('lang','en');
+    else url.searchParams.delete('lang');
+    if (url.href !== a.href) a.href = url.href;
+  }
+  function syncLinks() {
+    document.querySelectorAll('a[href]').forEach(updateLink);
+  }
+  // The main catalogue creates article links after each page fetch.
+  for (const type of ['click', 'auxclick', 'contextmenu']) {
+    document.addEventListener(type, event => {
+      const link = event.target.closest?.('a[href]');
+      if (link && !link.getAttribute('href').startsWith('#')) updateLink(link);
+    }, true);
   }
   function apply(value) {
     theme = value;
@@ -56,9 +112,22 @@
       button.setAttribute('aria-pressed', String(theme === 'night'));
     }
   }
-  window.addEventListener("atlas-language",()=>apply(theme));
+  window.addEventListener('atlas-language', () => {
+    rememberLanguage();
+    apply(theme);
+    if (reader) syncReader();
+    syncLinks();
+  });
   apply(theme);
   document.addEventListener('DOMContentLoaded', () => {
+    if (reader) {
+      document.querySelectorAll('[data-lang]').forEach(button => button.addEventListener('click', () => {
+        root.lang = button.dataset.lang === 'en' ? 'en' : 'zh-CN';
+        window.dispatchEvent(new Event('atlas-language'));
+      }));
+      syncReader();
+    }
+    syncLinks();
     document.querySelectorAll('[data-page-jump]').forEach(button => button.addEventListener('click', () => {
       window.scrollTo({top: button.dataset.pageJump === 'top' ? 0 : document.documentElement.scrollHeight, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
     }));

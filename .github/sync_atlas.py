@@ -71,7 +71,12 @@ def mirror(f):
     if f.endswith(".html"):
         if circuit and f.startswith(("papers/","topics/")):
             require(('href="'+base+f[:-10]+'"').encode() in data, 'Missing canonical: '+f)
-            require(b'<script ' not in data.replace(b'<script type="application/ld+json">',b'') and b'<script>' not in data,'Unexpected active content: '+f)
+            # Static reading pages share the homepage controls. Permit only
+            # the exact relative theme.js tag and inert JSON-LD on these pages.
+            controls = ('<script src="' + '../' * f.count('/') + 'theme.js"></script>').encode()
+            require(data.count(controls) == 1 and "theme.js" in files, 'Missing shared controls: '+f)
+            inert = data.replace(controls, b'').replace(b'<script type="application/ld+json">', b'')
+            require(not re.search(rb'<script\b|\son[a-z]+\s*=|(?:href|src)\s*=\s*["\\\x27]?\s*javascript:', inert, re.I), 'Unexpected active content: '+f)
         for ref in re.findall(r'(?:src|href)="([^"]+)"',result.decode()):
             if ref.startswith(("#","$","'","data:")): continue
             if ref in ("/pages-stats-v2.js","/privacy.html"): continue

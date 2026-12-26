@@ -1,9 +1,33 @@
-:root{color-scheme:dark;--bg:#081326;--fg:#eaf2ff;--line:#2e445e;--soft:#b0c2d9;--a:#91cbff;--em:#7cddca}
-:root.light{color-scheme:light;--bg:#f9fbfe;--fg:#132945;--line:#cedbea;--soft:#485e77;--a:#115695;--em:#086e65}
-body{max-width:890px;margin:auto;padding:0 5vw 5em;background:var(--bg);color:var(--fg);font:17px/1.68 system-ui,sans-serif;overflow-wrap:anywhere}
-a{color:var(--a);text-decoration:none}a:hover,a:focus{text-decoration:underline;text-underline-offset:4px}
-header,nav,footer{display:flex;gap:.6em 1.2em;align-items:center;flex-wrap:wrap;padding:1.2rem 0}header{border-bottom:1px solid var(--line);margin-bottom:2.5rem}header a:first-child{margin-right:auto;font-weight:700;color:var(--fg)}button{background:none;color:var(--a);border:1px solid var(--line);padding:6px 11px;border-radius:6px;cursor:pointer;font:inherit}
-h1{font-size:clamp(25px,4vw,38px);letter-spacing:-.026em;line-height:1.28;margin:.5em 0}h2{font-size:21px;line-height:1.44;margin-top:1.6em}
-h3{font-size:17px;color:var(--em);margin:1.3rem 0 .1rem}p{margin:.25rem 0 .85rem}small,footer,header,nav,.muted{color:var(--soft);font-size:15px}footer{border-top:1px solid var(--line);margin-top:3rem}
-ul{padding:0;list-style:none}li{border-top:1px solid var(--line);padding:.85em 0}li a,li small{display:block}section{border-top:1px solid var(--line);margin-top:1.5em;padding-top:.1em}.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:0 1.5rem}
-@media(max-width:540px){body{font-size:16px}header{gap:.7rem;margin-bottom:1.4rem}header a:first-child{width:100%}button{padding:4px 10px}}
+/* Native atlas header, theme and page controls. Reading views need no catalogue fetch. */
+html[lang=en] [data-cn],html:not([lang=en]) [data-en-only]{display:none!important}
+.reader main,.reader-footer{width:min(890px,89%);margin-inline:auto;font:17px/1.66 system-ui,sans-serif;overflow-wrap:anywhere}
+.reader main a,.reader-footer a{color:var(--accent);text-decoration:none}
+.reader main a:is(:hover,:focus-visible),.reader-footer a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
+.reader main nav,.reader-footer{display:flex;gap:.55em 1.5em;align-items:center;flex-wrap:wrap;padding:1.15rem 0}
+.reader .reader-links{border-bottom:1px solid var(--line);margin-bottom:2rem}
+.reader main h1{font:700 clamp(25px,4vw,38px)/1.28 system-ui;letter-spacing:-.026em;margin:.45em 0}
+.reader main h2{font:650 22px/1.44 system-ui;margin:1.5em 0 .4em}
+.reader main h3{font:650 17px/1.5 system-ui;color:var(--accent);margin:1.3rem 0 .1rem}
+.reader main p{margin:.25rem 0 .85rem}
+.reader main small,.reader-footer,.reader main nav,.reader .muted{color:var(--muted);font-size:15px}
+.reader-footer{border-top:1px solid var(--line);margin-block:3rem;padding-bottom:3rem;justify-content:space-between}
+.reader main ul{padding:0;list-style:none;margin:0}
+.reader main li{border-top:1px solid var(--line);padding:.85em 0}
+.reader main li a,.reader main li small,.reader .translated{display:block}
+.reader main li small{margin-top:.25rem;font-size:14px}
+.reader .translated{color:var(--text);font-size:16px}
+.reader main section{border-top:1px solid var(--line);margin-top:1.5em;padding-top:.1em}
+.reader .topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:0 1.5rem}
+.reader .topics a>span{display:block}
+.reader .topics a .separator{display:none}
+.reader .topics a [data-cn]{color:var(--text);font-weight:600}
+.reader main nav.reader-pages{gap:4px}
+.reader .reader-pages :is(b,a){min-width:36px;line-height:36px;text-align:center;border-radius:6px}
+.reader .reader-pages :is(b,a:hover){background:var(--accent-soft);color:var(--accent)}
+@media(max-width:810px){.reader main,.reader-footer{width:auto;margin-inline:5vw 38px;font-size:16px}.reader main nav.reader-links{gap:.5rem 1.1rem;font-size:14px;margin-bottom:1.45rem}.reader .reader-links [data-cn]{display:block}}
+@media(max-width:380px){
+ .reader.library-page #nav-search{display:inline-flex}
+ .reader.library-page .topbar .brand span{display:none}
+}
+
+@media(max-width:810px){.reader .reader-links .separator{display:none}}
