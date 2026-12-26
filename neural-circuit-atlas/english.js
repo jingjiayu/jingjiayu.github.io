@@ -3677,3 +3677,14 @@ window.atlasExcerpts = {
  "43105788": "These findings provide mechanistic evidence that central parasympathetic activity contributes to refractive regulation in mice.",
  "43077318": "Our results reveal how NO-mediated retrograde signalling gates a synaptic circuit and induces short-term memory of UV exposure to orchestrate light-avoidance behaviour."
 };
+
+Object.assign(window.atlasDictionary,{
+  "作者手稿已核对": "Author manuscript checked",
+  "PMC 正文未开放": "Not yet available on PMC",
+  "正文：作者手稿已核对，期刊定稿待核验；补充材料：待核验。": "Author manuscript checked. Published version pending. Supplementary materials pending.",
+  "正文：作者手稿已核对，期刊定稿待核验；补充材料：已核验。": "Author manuscript checked. Published version pending. Supplementary materials checked.",
+  "正文：作者手稿已核对，期刊定稿待核验；补充材料：部分材料已核对，尚未全部完成。": "Author manuscript checked. Published version pending. Supplementary materials partially checked.",
+  "正文：PMC 尚未开放，期刊定稿待核验；补充材料：待核验。": "Not yet available on PMC. Published version pending. Supplementary materials pending.",
+  "正文：PMC 尚未开放，期刊定稿待核验；补充材料：已核验。": "Not yet available on PMC. Published version pending. Supplementary materials checked.",
+  "正文：PMC 尚未开放，期刊定稿待核验；补充材料：部分材料已核对，尚未全部完成。": "Not yet available on PMC. Published version pending. Supplementary materials partially checked."
+});
