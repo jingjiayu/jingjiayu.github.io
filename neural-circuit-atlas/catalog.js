@@ -81,6 +81,10 @@
   }
   async function readRelease({q,periods,active,newest,saved,en},requested,current,meta){
     const size=meta.pageSize;
+    if(window.NCA?.restricted()){
+      saved=await window.NCA.intersect(saved);
+      if(!current())return;
+    }
     const filtered=periods.length||active.length||saved||!newest;
     const [index,search]=await Promise.all([
       filtered?load('filters',meta):null,

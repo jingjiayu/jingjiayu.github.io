@@ -47,9 +47,11 @@
     const tree=document.createTreeWalker(container,NodeFilter.SHOW_TEXT);
     while(tree.nextNode()){
       const n=tree.currentNode;
+      if(n.parentElement?.closest('.nca-nav,.nca-links,.nca-tag,#nca-active,[data-zh]'))continue;
       if(!['SCRIPT','STYLE'].includes(n.parentNode.nodeName))update(n,'');
     }
     container.querySelectorAll('[title],[placeholder],[aria-label],meta[name=description]').forEach(el=>{
+      if(el.closest('.nca-nav,.nca-links,.nca-tag,#nca-active,.language,[data-zh]'))return;
       for(const key of ['title','placeholder','aria-label','content'])update(el,key);
     });
   };
@@ -63,7 +65,7 @@
     localize(document);
     document.querySelectorAll('a[href^="./index.html"],a[href^="./inventory.html"]').forEach(a=>{
       const url=new URL(a.href);
-      if(english())url.searchParams.set('lang','en');else url.searchParams.delete('lang');
+      if(english())url.searchParams.set('lang','en');else url.searchParams.set('lang','both');
       a.setAttribute('href','./'+url.pathname.split('/').pop()+url.search+url.hash);
     });
   }
@@ -89,7 +91,7 @@
       try{localStorage.setItem('atlas-language',lang)}catch{}
       const url=new URL(location.href);
       if(url.protocol.startsWith('http')){
-        if(lang==='en')url.searchParams.set('lang',lang);else url.searchParams.delete('lang');
+        if(lang==='en')url.searchParams.set('lang',lang);else url.searchParams.set('lang','both');
         try{history.replaceState(null,'',url)}catch{}
       }
       window.dispatchEvent(new Event('atlas-language'));

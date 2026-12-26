@@ -8,9 +8,11 @@
   // Carry explicit choices only across links within this atlas, never across fresh entries.
   const base = new URL('./', document.currentScript?.src || location.href);
   const reader = root.hasAttribute('data-reader');
+  const online = Boolean(document.currentScript?.getAttribute('src'));
+  const path = location.pathname.slice(base.pathname.length);
   const navigation = performance.getEntriesByType('navigation')[0];
   const referrer = document.referrer && new URL(document.referrer);
-  const internal = navigation?.type !== 'reload' && referrer &&
+  const internal = navigation?.type === 'reload' || referrer &&
     referrer.origin === base.origin && referrer.pathname.startsWith(base.pathname);
   const key = 'circuit-visit-theme';
   let theme = 'night';
@@ -19,20 +21,19 @@
     sessionStorage.setItem(key, theme);
   } catch (_) {}
   const params = new URL(location.href);
-  let initial = 'both';
-  if (internal) {
-    initial = params.searchParams.get('lang');
-    if (!initial) {
-      try { initial = sessionStorage.getItem('circuit-visit-lang'); } catch (_) {}
-    }
+  let initial = params.searchParams.get('lang');
+  if (!initial && internal) {
+    try { initial = sessionStorage.getItem('circuit-visit-lang'); } catch (_) {}
   }
   function rememberLanguage() {
     const lang = root.lang === 'en' ? 'en' : 'both';
     try { sessionStorage.setItem('circuit-visit-lang', lang); } catch (_) {}
     if (!/^https?:$/.test(location.protocol)) return;
     const url = new URL(location.href);
-    if (lang === 'en') url.searchParams.set('lang', lang);
-    else url.searchParams.delete('lang');
+    if (path === 'atlas.html' && ['brain',null].includes(url.searchParams.get('view'))) {
+      url.searchParams.set('view','atlas');
+    }
+    if (lang==='en' || url.searchParams.has('lang') || path.startsWith('atlas')) url.searchParams.set('lang', lang);
     if (url.href !== location.href) {
       try { history.replaceState(history.state, '', url); } catch (_) {}
     }
@@ -62,13 +63,50 @@
   }
   function updateLink(a) {
     if (!a || !/^https?:$/.test(base.protocol) || a.getAttribute('href').startsWith('#')) return;
+    if (!(a instanceof HTMLAnchorElement) || a.hasAttribute('download')) return;
     const url = new URL(a.href);
     if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return;
     const rel = url.pathname.slice(base.pathname.length);
-    if (!/^(?:index\.html|inventory\.html|(?:papers|topics)\/.*)?$/.test(rel)) return;
-    if (root.lang === 'en') url.searchParams.set('lang','en');
-    else url.searchParams.delete('lang');
+    if (!/^(?:index\.html|inventory\.html|atlas\.html|atlas\/sources\.html|(?:papers|topics)\/.*)?$/.test(rel)) return;
+    url.searchParams.set('lang',root.lang==='en'?'en':'both');
     if (url.href !== a.href) a.href = url.href;
+  }
+  // One header for the original readers, inventory and all Atlas modules.
+  // No reader HTML or embedded research metadata needs to change.
+  function installNavigation() {
+    const controls = document.querySelector('.topbar-right');
+    if (!online || !controls || document.querySelector('.nca-nav')) return;
+    const nav = document.createElement('nav');
+    nav.className = 'nca-nav';
+    nav.lang = 'en';
+    nav.setAttribute('aria-label', 'Atlas modules');
+    for (const text of ['Literature','Atlas','Circuits','Functions','Cells','Insights']) {
+      const link = document.createElement('a');
+      const view = text.toLowerCase();
+      link.dataset.view = view;
+      link.href = new URL(view==='literature' ? 'index.html' : 'atlas.html?view='+view, base).href;
+      link.textContent = text;
+      if (view === (path==='atlas.html' ? params.searchParams.get('view') || 'atlas' : 'literature')) {
+        link.setAttribute('aria-current','page');
+      }
+      nav.append(link);
+    }
+    controls.before(nav);
+    window.NCA?.nav();
+    const hit = /^papers\/(\d+)\/(?:index\.html)?$/.exec(path);
+    const title = document.querySelector('main h1');
+    if (!hit || !title) return;
+    const holder = document.createElement('div');
+    holder.id = 'record-links';
+    holder.dataset.paper = hit[1];
+    const subtitle = title.nextElementSibling;
+    (subtitle?.matches('p[data-cn]') ? subtitle : title).after(holder);
+    for (const name of ['locale','shared']) {
+      const script = document.createElement('script');
+      script.async = false;
+      script.src = new URL('atlas/'+name+'.js', base).href;
+      document.head.append(script);
+    }
   }
   function syncLinks() {
     document.querySelectorAll('a[href]').forEach(updateLink);
@@ -100,9 +138,24 @@
     syncLinks();
   });
   apply(theme);
+  // Back/forward cache restores the previous DOM, including stale controls.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    try {
+      apply(sessionStorage.getItem(key)==='day'?'day':'night');
+      const lang = sessionStorage.getItem('circuit-visit-lang');
+      if (lang && (lang==='en') !== (root.lang==='en')) {
+        root.lang = lang==='en'?'en':'zh-CN';
+        window.dispatchEvent(new Event('atlas-language'));
+        window.atlasLocalize?.(document);
+      }
+    } catch (_) {}
+  });
   document.addEventListener('DOMContentLoaded', () => {
+    installNavigation();
     if (reader) {
       document.querySelectorAll('[data-lang]').forEach(button => button.addEventListener('click', () => {
+        if ((button.dataset.lang === 'en') === (root.lang === 'en')) return;
         root.lang = button.dataset.lang === 'en' ? 'en' : 'zh-CN';
         window.dispatchEvent(new Event('atlas-language'));
       }));

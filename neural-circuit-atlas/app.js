@@ -296,7 +296,7 @@
     return `<div class="paper-bottom">
         <a href="${rules.articleUrl(p.pmid)}" target="_blank" rel="noopener noreferrer">查看 PubMed ↗</a>
         <a href="./papers/${esc(p.pmid)}/">PMID ${esc(p.pmid)}</a>
-        <span class="doi">DOI ${esc(p.doi)}</span>
+        ${p.doi?`<a class="doi" href="https://doi.org/${esc(p.doi.split('/').map(encodeURIComponent).join('/'))}" target="_blank" rel="noopener noreferrer">DOI ${esc(p.doi)}</a>`:''}
         <button type="button" class="save-paper" data-save-pmid="${esc(p.pmid)}" aria-pressed="${favorites.has(p.pmid)}">${favorites.has(p.pmid)?'已收藏':'收藏'}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button></div>`;
   }
 
@@ -345,6 +345,7 @@
     $('paper-list').removeAttribute?.('aria-busy');
     $('paper-list').innerHTML=rows.map((p,i)=>card(p,start+i)).join('');
     window.atlasLocalize?.($('paper-list'));
+    window.NCA?.decorate(rows);
     drawPager(last);
     const en=window.atlasEnglish?.();
     const total=en?size+(size===1?' record':' records'):size+' 条记录';
@@ -412,9 +413,13 @@
     const periods=selected('period').map(v=>/^20\d\d$/.test(v)?v:ago(Number(v)));
     const active=facets.map(([id,key])=>[key,selected(id)]).filter(([,values])=>values.length);
     const newest=$('sort').value==='new';
-    sharePage=!favoritesOnly&&!q&&!periods.length&&!active.length&&newest;
+    sharePage=!window.NCA?.restricted()&&!favoritesOnly&&!q&&!periods.length&&!active.length&&newest;
     $('nav-favorites').setAttribute?.('aria-pressed',String(favoritesOnly));
-    if(store)return loadPage({q,periods,active,newest,saved:favoritesOnly?favorites:null,en:!!window.atlasEnglish?.()},requested);
+    if(store){
+      const criteria={q,periods,active,newest,saved:favoritesOnly?favorites:null,en:!!window.atlasEnglish?.()};
+      window.NCA?.sync(facetIds, selected, criteria);
+      return loadPage(criteria,requested);
+    }
     shown=[...curated,...candidates].filter(p=>{
       if(favoritesOnly&&!favorites.has(p.pmid))return false;
       if(periods.length&&!periods.some(v=>v.length===4?p.date.startsWith(v):p.date>=v))return false;
@@ -427,7 +432,7 @@
     showPage(requested);
   }
   function clearFilters() {controls.forEach(c=>{c.value=c.id==='period'?'all':c.id==='sort'?'new':''});facetIds.forEach(syncFacet);closeFacets()}
-  function reset() {favoritesOnly=false;clearFilters();render()}
+  function reset() {window.NCA?.reset();favoritesOnly=false;clearFilters();render()}
 
   $('show-latest')?.addEventListener('click',()=>turnPage(1));
   $('atlas-home')?.addEventListener('click',event=>{
@@ -460,7 +465,7 @@
         save.firstChild.nodeValue=window.atlasEnglish?.()?(favorites.has(id)?'Saved':'Save'):(favorites.has(id)?'已收藏':'收藏');
       }}
     if(event.target.closest?.('#nav-search')){event.preventDefault();favoritesOnly=false;render();$('query').scrollIntoView({block:'center',behavior:'smooth'});$('query').focus({preventScroll:true});}
-    if(event.target.closest?.('#nav-favorites')){event.preventDefault();favoritesOnly=!favoritesOnly;clearFilters();render();event.target.closest('#nav-favorites').setAttribute('aria-pressed',String(favoritesOnly));$('paper-list').scrollIntoView({block:'start',behavior:'smooth'});}
+    if(event.target.closest?.('#nav-favorites')){event.preventDefault();window.NCA?.reset();favoritesOnly=!favoritesOnly;clearFilters();render();event.target.closest('#nav-favorites').setAttribute('aria-pressed',String(favoritesOnly));$('paper-list').scrollIntoView({block:'start',behavior:'smooth'});}
   });
   window.addEventListener?.('atlas-language',async()=>{
     const open=Array.from($('paper-list').querySelectorAll('details[open]'),d=>[d.closest('article').querySelector('[data-save-pmid]').dataset.savePmid,d.className]);
@@ -516,7 +521,9 @@
     window.ATLAS_EXPORT({papers:[...curated,...candidates],pageSize,facets,journalTier,journalTiers,card,searchText});
     return;
   }
-  if(store)store.onRefresh=()=>fillFilters(true);
-  fillFilters();render(initialPage);
+  if(store)store.onRefresh=()=>{window.NCA?.invalidate();fillFilters(true)};
+  fillFilters();
+  window.NCA?.restore(facetIds,syncFacet);
+  render(initialPage);
 
 })();
