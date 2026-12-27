@@ -131,6 +131,20 @@
     if(focused&&same)$('#shared-find input').focus({preventScroll:true});
     const active=$('#active-scope');
     if(active)active.innerHTML=pills(v);
+    if(document.createElement){
+    const topics=document.createElement('div');
+    topics.className='paper-context';
+    for(const [axis,folder] of [['region','regions'],['method','methods'],['behavior','behaviors']]){
+      for(const value of state.getAll(axis)){
+        if(!ATLAS_META.options[NCA.native.indexOf(axis)-1]?.includes(value))continue;
+        const a=document.createElement('a');
+        a.href='topics/'+folder+'/'+value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'/';
+        a.textContent=choose('Topic','专题')+' · '+value+' ↗';topics.append(a,' ');
+      }
+    }
+    if(!topics.childElementCount)topics.innerHTML='<a href="topics/">Topics ↗</a>';
+    context.append(topics);
+    }
     Object.assign(context.dataset,{view:v,matches:String(papers.length)});
   }
   function brain(papers){
