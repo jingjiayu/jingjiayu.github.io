@@ -20,7 +20,7 @@
   const pointAt = index => [index % 264, Math.floor(index / 264) % 160, Math.floor(index / 42240)];
   const visible = (z, side) => side === 'both' || (side === 'left' ? z < mid : z > mid);
   const read = async () => {
-    const response = await fetch('./atlas/ccf.bin');
+    const response = await (window.takeAtlasResponse?.('atlas/ccf.bin') || fetch('./atlas/ccf.bin'));
     if (!response.ok) throw Error('Annotation unavailable');
     const body = await response.arrayBuffer();
     const data = new Uint8Array(body);
@@ -251,7 +251,7 @@
             <canvas class="ccf-model" tabindex="0" aria-label="${choose('3D anatomy. Drag or use arrow keys to rotate. Select a point to inspect the exposed region.','三维解剖。拖动或用方向键旋转，点选可见的脑区查看详情。')}"></canvas>
             <svg class="ccf-guide" aria-hidden="true" preserveAspectRatio="none"><polygon/><path/><path class="ccf-near"/></svg>
             <i class="ccf-marker" aria-hidden="true" hidden></i>
-            <span class="ccf-loading" role="status">${choose('Loading CCFv3…','正在加载 CCFv3…')}</span>
+            <span class="ccf-loading" role="status">${window.atlasLoader || 'Loading'}</span>
           </div>
           <div class="ccf-readout"></div>
           <div class="ccf-sliders">

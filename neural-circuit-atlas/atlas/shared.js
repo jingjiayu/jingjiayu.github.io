@@ -53,8 +53,8 @@
     const url=new URL(path,base);
     const binary=url.pathname.endsWith('.bin');
     if(binary&&window.ATLAS_META)url.searchParams.set('v',ATLAS_META.versions.filters+'-'+ATLAS_META.versions['page-1']);
-    const response=await fetch(url,{cache:binary?'no-cache':'default'});
-    if(!response.ok)throw Error(path+' returned '+response.status);
+    const response=await (window.takeAtlasResponse?.(path) || fetch(url,{cache:binary?'no-cache':'default'}));
+    if(!response?.ok)throw Error(path+' returned '+response.status);
     if(!binary)return response.json();
     const raw=new Uint8Array(await response.arrayBuffer());
     const stream=new Blob([raw]).stream();

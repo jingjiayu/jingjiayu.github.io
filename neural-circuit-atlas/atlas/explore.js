@@ -119,14 +119,18 @@
     const v=view();
     nav();
     document.title=pair(titles[v])+' | Neural Circuit Atlas';
-    const compact=typeof matchMedia==='function'&&matchMedia('(max-width: 1080px)').matches;
-    const placeholder=compact?choose('Title, circuit or PMID','标题、环路或 PMID'):choose('Title, circuit, journal, PMID or DOI','标题、环路、期刊、PMID 或 DOI');
     $('#nav-search').href=href('literature').split('#')[0]+'#explore';
-    const papersOpen=!!get('q')||$('.find-toggle')?.getAttribute('aria-expanded')==='true';
-    const paperSearch=v==='atlas'?`<button type="button" class="find-toggle" aria-controls="shared-find" aria-expanded="${papersOpen}" aria-label="${choose('Search the literature','检索文献')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>${choose('Papers','文献')}</button>`:'';
-    context.innerHTML=`<div class="nca-head"><div><h1>${bi(titles[v])}</h1></div>${paperSearch}
-    <form class="find" id="shared-find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input name="q" type="search" aria-label="${choose('Search the literature','检索文献')}" placeholder="${placeholder}" value="${h(get('q'))}"><button>${t('Search')}</button></form>
-    <details class="refine"><summary>${t('Filters')}</summary><div class="controls">${options('yr','Year',years)}${facet('animal','Species')}${facet('area','Region group')}${facet('tech','Method')}${options('main','Main text',['targeted_reviewed','manuscript_reviewed','awaiting','not_yet_open'])}${options('supp','Supplements',['reviewed','partial_reviewed','pending'])}</div></details></div>${AtlasGuide(v,$('.atlas-guide')?.open && context.dataset?.view===v)}${pills(v)}`;
+    const controls=`${options('yr','Year',years)}${facet('animal','Species')}${facet('area','Region group')}${facet('tech','Method')}${options('main','Main text',['targeted_reviewed','manuscript_reviewed','awaiting','not_yet_open'])}${options('supp','Supplements',['reviewed','partial_reviewed','pending'])}`;
+    const editing=$('#shared-find input');
+    const same=!context.dataset.view || context.dataset.view===v;
+    const focused=editing && document.activeElement===editing;
+    const query=same&&editing&&(!context.dataset.view||focused)?editing.value:get('q');
+    const refine=same&&$('.refine')?.open;
+    context.innerHTML=moduleIntro(v,h(query),same&&$('.atlas-guide')?.open,controls);
+    if(refine)$('.refine').open=true;
+    if(focused&&same)$('#shared-find input').focus({preventScroll:true});
+    const active=$('#active-scope');
+    if(active)active.innerHTML=pills(v);
     Object.assign(context.dataset,{view:v,matches:String(papers.length)});
   }
   function brain(papers){
@@ -232,18 +236,28 @@
   }
   function go(patch,keep=false){
     const next=href(view(),patch);
+    if(!db){location.assign(next);return;}
     if(next===location.href)return;
     history.pushState(null,'',next);
     render(keep);
   }
   async function render(keep=false){
+    if(!db||!filters)return;
     const index=++version;
+    const slow=setTimeout(()=>{
+      if(index!==version||keep)return;
+      cleanup?.();cleanup=null;
+      main.setAttribute?.('aria-busy','true');
+      main.innerHTML=window.atlasLoader;
+    },140);
     const next=new URLSearchParams(location.search);
     for(const key of [...state.keys()])state.delete(key);
     for(const [k,v] of next)state.append(k,v);
     try{
       const [papers,cellScope]=await Promise.all([matching(state),view()==='cells'?matching(new URLSearchParams([...state].filter(([k])=>k!=='cell'))):null,bilingualCatalogue()]);
+      clearTimeout(slow);
       if(index!==version)return;
+      main.setAttribute?.('aria-busy','false');
       const viewer=keep&&view()==='atlas'&&$('.ccf-grid');
       const top=viewer&&!$('.ccf-dialog[open]')?viewer.getBoundingClientRect().top:null;
       cleanup?.();cleanup=null;network=null;
@@ -265,9 +279,10 @@
       else if(!keep)window.scrollTo({top:0,behavior:'instant'});
       if(location.hash==='#abc'&&view()==='cells')$('#abc').scrollIntoView({block:'center'});
       if(location.hash==='#sources'){$('#sources details').open=true;$('#sources').scrollIntoView()}
-    }catch(error){failed(error)}
+    }catch(error){clearTimeout(slow);if(index===version)failed(error)}
   }
   function failed(error){
+    main.setAttribute?.('aria-busy','false');
     console.error(error);
     main.innerHTML=`<p role="alert">${bi('Unable to load this atlas view.','图谱页面加载失败。')} <a href="">${bi('Retry','重试')}</a> · <a href="${h(href('literature'))}">${bi('Return to Literature','返回文献')}</a></p>`;
   }
@@ -298,18 +313,12 @@
       const link=document.createElement('a');link.href=file;link.download='atlas-network.json';link.click();
       setTimeout(()=>URL.revokeObjectURL(file),1000);return;
     }
-    const toggle=event.target.closest('.find-toggle');
-    if(toggle){
-      const open=toggle.getAttribute('aria-expanded')!=='true';
-      toggle.setAttribute('aria-expanded',String(open));
-      if(open)$('#shared-find input').focus({preventScroll:true});
-      return;
-    }
     const a=event.target.closest('a[href]');
     if(!a||event.ctrlKey||event.shiftKey||event.metaKey||event.altKey||a.target)return;
     const u=new URL(a.getAttribute('href'),location.href);
     if(u.origin!==location.origin||u.pathname!==location.pathname||u.hash)return;
     event.preventDefault();
+    if(!db){location.assign(u.href);return;}
     const keep=view()===u.searchParams.get('view')&&view()==='circuits';
     history.pushState(null,'',u);render(keep);
   });
@@ -334,7 +343,7 @@
     }else render();
   });
   try{
-    [db,allen,filters]=await Promise.all([data(),request('atlas/allen.json'),index('filters'),References.load()]);
+    [db,allen,filters]=await Promise.all([data(),request('atlas/allen.json'),index('filters'),References.load(),bilingualCatalogue()]);
     await render();
   }catch(error){failed(error)}
 })();

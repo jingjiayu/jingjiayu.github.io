@@ -36,4 +36,33 @@
       <div class="guide-more"><ul><li>${note(...first)}</li><li>${note(...second)}</li></ul></div>
     </details>`;
   };
+  // This part is independent of the catalogue and the visualization code.
+  const {choose,t}=window.AtlasUI;
+  const title={atlas:'Atlas',circuits:'Circuits',functions:'Functions',cells:'Cells',insights:'Insights'};
+  window.moduleIntro=(view,search,open,controls)=>{
+    const small=typeof matchMedia==='function'&&matchMedia('(max-width: 1080px)').matches;
+    const hint=small?choose('Title, circuit or PMID','标题、环路或 PMID'):choose('Title, circuit, journal, PMID or DOI','标题、环路、期刊、PMID 或 DOI');
+    const creator='<a class="creator-link" href="https://jingjiayu.github.io/" target="_blank" rel="noopener noreferrer">@Jiayu Jing</a>';
+    return `<h1>${bi(title[view])}</h1>
+      ${window.AtlasGuide(view,open)}
+      <div class="nca-head">
+        <form class="atlas-search" id="shared-find" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input name="q" type="search" aria-label="${choose('Search the literature','检索文献')}" placeholder="${hint}" value="${search}">
+          <button>${t('Search')}</button>
+        </form>
+        <details class="refine"><summary>${t('Filters')}</summary><div class="controls">${controls}</div></details>
+      </div>
+      <div class="rights"><span>${choose('Interpretation reserved to the creator '+creator,'本网站解释权归创建者 '+creator+' 所有，')}</span>
+      <span>${choose('Publication rights belong to their respective copyright holders','资源版权归各自权利方所有。')}</span></div>`;
+  };
+  const context=document.querySelector('#context');
+  if(context && typeof location!=='undefined'){
+    const url=new URL(location.href);
+    const v=url.searchParams.get('view');
+    window.atlasLoader=document.querySelector('#module .index-loading')?.outerHTML||'Loading';
+    context.innerHTML=window.moduleIntro(Object.hasOwn(title,v)?v:'atlas','',false,window.atlasLoader);
+    const query=document.querySelector('#shared-find input');
+    if(query)query.value=url.searchParams.get('q')||'';
+  }
 })();

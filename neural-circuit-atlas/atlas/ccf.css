@@ -270,8 +270,6 @@ body:has(.ccf-dialog[open]){overflow:hidden}
   #anatomy .ccf-dialog{max-height:100dvh;width:100%;padding:.3rem .4rem .5rem;border:0;border-radius:0}
   #anatomy .ccf-modal-head{position:sticky;z-index:2;top:-.32rem;background:var(--surface);padding:0 .47rem .28rem}
   #anatomy>.ccf-view{margin-top:.45rem}
-  #context[data-view=atlas] .atlas-guide{margin-bottom:.7rem}
-  #context[data-view=atlas] .nca-head{padding:.82rem 0 .32rem}
 }
 @media(max-height:770px) and (max-width:730px){
   #anatomy .ccf-dialog .ccf-grid .ccf-stage{min-height:clamp(128px,22dvh,175px)}

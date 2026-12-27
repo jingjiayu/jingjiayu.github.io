@@ -63,9 +63,35 @@
     const url = new URL(a.href);
     if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return;
     const rel = url.pathname.slice(base.pathname.length);
-    if (!/^(?:index\.html|inventory\.html|atlas\.html|atlas\/sources\.html|(?:papers|topics)\/.*)?$/.test(rel)) return;
+    if (!/^(?:index\.html|inventory\.html|offline\.html|atlas\.html|(?:papers|topics)\/.*)?$/.test(rel)) return;
     url.searchParams.set('lang',root.lang==='en'?'en':'both');
     if (url.href !== a.href) a.href = url.href;
+  }
+  // Keep the return location per visit, including same-document changes of
+  // module, filter and page. A fragment keeps search terms out of server logs.
+  function rememberOrigin(link) {
+    if (path === 'inventory.html' || !/^https?:$/.test(base.protocol)) return;
+    const dest = new URL(link.href);
+    if (dest.origin !== base.origin || dest.pathname !== base.pathname+'inventory.html') return;
+    const from = new URL(location.href);
+    const page = document.querySelector('#pagination [aria-current][data-page]')?.dataset.page;
+    if (Number(page) > 1) from.searchParams.set('page',page);
+    const relative = from.pathname.slice(base.pathname.length) || './';
+    dest.hash = new URLSearchParams({from:relative+from.search+from.hash}).toString();
+    link.href = dest.href;
+  }
+  function inventoryBack() {
+    const source = new URLSearchParams(location.hash.slice(1)).get('from');
+    try {
+      const target = source ? new URL(source,base) : referrer;
+      if (target && target.protocol === base.protocol && target.origin === base.origin &&
+          !target.username && !target.password && target.pathname.startsWith(base.pathname)) {
+        const rel = target.pathname.slice(base.pathname.length);
+        if (/^(?:index\.html|offline\.html|atlas\.html|papers\/\d+\/(?:index\.html)?|topics\/(?:[a-z0-9_-]+\/)*(?:index\.html)?)?$/i.test(rel))
+          return target.href;
+      }
+    } catch (_) {}
+    return 'index.html';
   }
   // One header for the original readers, inventory and all Atlas modules.
   // No reader HTML or embedded research metadata needs to change.
@@ -115,18 +141,19 @@
     const nav = document.createElement('nav');
     nav.lang = 'en';
     nav.setAttribute('aria-label','Footer navigation');
-    const home = !online || !path || path === 'index.html';
-    for (const [label, target, active] of [
-      ['BACK', home ? '#explore' : 'index.html#explore', false],
-      ['INVENTORY', 'inventory.html', path === 'inventory.html'],
-      ['TOPICS', 'topics/', /^topics\/(?:index\.html)?$/.test(path)]
-    ]) {
+    const inventory = path === 'inventory.html';
+    const links = inventory ? [['BACK',inventoryBack()]] : [
+      ['INVENTORY','inventory.html'],
+      ['TOPICS','topics/', /^topics\/(?:index\.html)?$/.test(path)]
+    ];
+    if (/^(papers|topics)\//.test(path)) links.unshift(['BACK','index.html#explore']);
+    for (const [label,target,active] of links) {
       const link = document.createElement('a');
       link.className = 'footer-brand';
       link.textContent = label;
-      link.href = target[0] === '#' ? target : new URL(target, base).href;
+      link.href = new URL(target,base).href;
       if (active) link.setAttribute('aria-current','page');
-      if (label === 'BACK') {
+      if (label === 'BACK' && !inventory) {
         link.dataset.results = '';
         link.title = 'Back to literature search';
       }
@@ -170,7 +197,10 @@
   for (const type of ['click', 'auxclick', 'contextmenu']) {
     document.addEventListener(type, event => {
       const link = event.target.closest?.('a[href]');
-      if (link && !link.getAttribute('href').startsWith('#')) updateLink(link);
+      if (link && !link.getAttribute('href').startsWith('#')) {
+        updateLink(link);
+        if (link.pathname === base.pathname+'inventory.html') rememberOrigin(link);
+      }
     }, true);
   }
   function apply(value) {
