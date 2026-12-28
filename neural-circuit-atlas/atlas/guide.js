@@ -62,6 +62,8 @@
     const v=url.searchParams.get('view');
     window.atlasLoader=document.querySelector('#module .index-loading')?.outerHTML||'Loading';
     context.innerHTML=window.moduleIntro(Object.hasOwn(title,v)?v:'atlas','',false,window.atlasLoader);
+    // Keep the default topic link in the initial masthead while the index loads.
+    if(context.insertAdjacentHTML)context.insertAdjacentHTML('beforeend','<div class="paper-context"><a href="topics/">Topics ↗</a></div>');
     const query=document.querySelector('#shared-find input');
     if(query)query.value=url.searchParams.get('q')||'';
   }
