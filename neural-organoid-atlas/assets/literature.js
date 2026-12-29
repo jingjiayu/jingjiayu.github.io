@@ -150,15 +150,19 @@
         }
       }),
   );
-  // Index-only module. The header, locale, bookmarks and drawer use the original atlas code.
+  // Shared literature and collection pager. The header, locale, bookmarks and drawer use the original atlas code.
   const list = $("paper-list"), pager = $("pagination");
   const meta = JSON.parse(list.dataset.catalog), pageSize = meta.size;
   const language = en ? "en" : "zh";
+  const section = $("collection")?.dataset.section;
+  const articleId = el => el.dataset.id || el.dataset.paper || el.id;
+  const units = {interfaces:["study","studies"],computing:["study","studies"],datasets:["entry","entries"],industry:["update","updates"]};
   const base = new URL(document.documentElement.dataset.base, location.href);
   const busy = list.querySelector(".index-loading");
   const boxes = all(".facet-option input"), view = all("[data-view]");
   const defaults = boxes.map(b => Number(b.parentNode.querySelector("small").textContent));
-  const query = $("query"), order = $("sort");
+  const legacy = ["interfaces","industry"].includes(section);
+  const query = $("query") || {value:""}, order = $("sort");
   const cache = new Map(), failed = new Set();
   let request = 0, page = 1, favoritesOnly = false;
   function afterLoad(fn) {
@@ -171,7 +175,7 @@
     if (!version) throw Error("Unknown page");
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
-    const url = new URL("assets/papers-" + key + ".js?v=" + version, base);
+    const url = new URL("assets/" + (section || "papers") + "-" + key + ".js?v=" + version, base);
     const job = fetch(url, {signal:controller.signal, cache:failed.has(key)?"reload":"default"})
       .then(response => {
         if (!response.ok) throw Error("Catalogue request failed");
@@ -190,7 +194,7 @@
   // Same page window, compact picker and navigation labels as Neural Circuit Atlas.
   function drawPager(last) {
     pager.hidden=last<2;
-    pager.setAttribute?.('aria-label',en?'Research pages':'文献翻页');
+    pager.setAttribute?.('aria-label',section?t('Results pages','结果翻页'):t('Research pages','文献翻页'));
     if(pager.hidden){pager.innerHTML='';return}
     const step=(delta,label)=>`<button type="button" class="page-step" data-page="${page+delta}" ${page+delta<1||page+delta>last?'disabled':''}>${label}</button>`;
     const nearby=[];
@@ -210,7 +214,7 @@
   function turnPage(n) {
     page = n;
     render(false);
-    const title=$("index-label");
+    const title=$("index-label") || document.querySelector(".collection-count");
     title.setAttribute("tabindex","-1");
     title.focus({preventScroll:true});
     title.scrollIntoView({block:"start",behavior:"instant"});
@@ -236,7 +240,7 @@
     const input=query.value.trim(), saved=favoritesOnly, old=order.value==="old";
     $("active").replaceChildren();
     $("saved").classList.toggle("active",saved);
-    $("index-label").textContent=saved?t("Saved","我的收藏"):t("Literature","文献索引");
+    if(!section)$("index-label").textContent=saved?t("Saved","我的收藏"):t("Literature","文献索引");
     if(saved) {
       p.set("saved","1");
       chip(t("Saved only","仅看收藏"),()=>{favoritesOnly=false;});
@@ -256,8 +260,13 @@
     return {p,groups,q:input.toLocaleLowerCase(),saved,old};
   }
   async function render(resetPage=true,write=true) {
-    const id=++request, requested=resetPage?1:page;
+    const id=++request; let requested=resetPage?1:page;
     const {p,groups,q,saved,old}=criteria();
+    const anchor=location.hash.slice(1);
+    const jump=section&&!write&&Object.hasOwn(meta.anchors,anchor);
+    if(section&&write&&Object.hasOwn(meta.anchors,anchor)){
+      history.replaceState(history.state,"",location.pathname+location.search);
+    }
     pager.hidden=true;
     $("empty").hidden=true;
     list.setAttribute("aria-busy","true");
@@ -267,12 +276,12 @@
       const filtered=q||saved||groups.size||old;
       // The default visit has no global index, search text or off-page card requests.
       const [index,search]=await Promise.all([
-        filtered?load("filters"):null, q?load("search"):null
+        filtered?load("filters"):null, q?load(section?language+"-search":"search"):null
       ]);
       if (id!==request)return;
       if ((index&&index.length!==meta.total)||(search&&search.length!==meta.total))throw Error("Index length");
       const matches=(i,omit)=>{
-        if(q&&!search[i].toLocaleLowerCase().includes(q))return false;
+        if(q&&!(section?q.split(/\s+/):[q]).every(word=>search[i].toLocaleLowerCase().includes(word)))return false;
         if(saved&&!favorites.has(index[i][0]))return false;
         for(const [k,values] of groups){
           if(k!==omit&&!values.some(v=>(index[i][2][k]||[]).includes(v)))return false;
@@ -280,7 +289,11 @@
         return true;
       };
       const positions=index?index.map((r,i)=>i).filter(i=>matches(i)):null;
-      if(old)positions.sort((a,b)=>index[a][1]-index[b][1]);
+      if(old)positions.sort((a,b)=>(index[a][1]||Infinity)-(index[b][1]||Infinity));
+      if(jump){
+        const n=meta.anchors[anchor], offset=positions?positions.indexOf(n):n;
+        if(offset>=0)requested=1+Math.floor(offset/pageSize);
+      }
       const total=positions?positions.length:meta.total;
       const last=Math.max(1,Math.ceil(total/pageSize));
       page=Math.min(last,Math.max(1,requested));
@@ -305,12 +318,22 @@
       const template=document.createElement("template");
       template.innerHTML=ids.map(i=>pages.get(source(i))[i%pageSize]).join("");
       const nodes=[...template.content.children];
-      if(nodes.length!==ids.length||nodes.some((n,i)=>!n.matches("article[data-id]")||
-        (index&&index[ids[i]][0]!==n.dataset.id)))throw Error("Mismatched records");
+      if(nodes.length!==ids.length||nodes.some((n,i)=>!n.matches("article[data-facets]")||
+        (index&&index[ids[i]][0]!==articleId(n))))throw Error("Mismatched records");
       list.replaceChildren(template.content);
       syncFavorites();
       $("count").textContent=total;
-      if(en)$("count").nextSibling.textContent=total===1?" study":" studies";
+      if(section){
+        if(en)$("unit").textContent=units[section][Number(total!==1)];
+        if(section==="computing"){
+          const metrics=all("[data-metric]");
+          for(const m of metrics){
+            m.dataset.initial ??= m.textContent;
+            m.textContent=index?positions.filter(i=>index[i][2].task.includes(m.dataset.metric)).length:m.dataset.initial;
+          }
+          document.querySelector(".task-totals").hidden=!total;
+        }
+      }else if(en)$("count").nextSibling.textContent=total===1?" study":" studies";
       $("empty").hidden=total>0;
       drawPager(last);
       const counts=new Map();
@@ -327,10 +350,11 @@
         b.parentNode.querySelector("small").textContent=n;
         b.disabled=!n&&!b.checked;
       }
-      $("apply-filters").textContent=t("Show "+total+(total===1?" paper":" papers"),"查看 "+total+" 篇文献");
+      $("apply-filters").textContent=section?t("Show "+total+(total===1?" result":" results"),"查看 "+total+" 条结果"):t("Show "+total+(total===1?" paper":" papers"),"查看 "+total+" 篇文献");
       $("page-status").textContent=$("count").parentNode.textContent+(last<2?"":t(", page "+page+" of "+last,"，第 "+page+" 页，共 "+last+" 页"));
       list.removeAttribute("aria-busy");
-      resultTools(list,total,page,saved,()=>id===request,async()=>{
+      if(jump)$(anchor)?.scrollIntoView({block:"start",behavior:"instant"});
+      if(!section)resultTools(list,total,page,saved,()=>id===request,async()=>{
         const indices=positions||Array.from({length:total},(_,i)=>i);
         const refs=await load("citations");
         if(refs.length!==meta.total)throw Error();
@@ -347,7 +371,7 @@
       const errorBox=document.createElement("div"), retry=document.createElement("button");
       errorBox.className="load-error";
       errorBox.setAttribute("role","alert");
-      errorBox.textContent=t("Unable to load studies. Retry or refresh the page.","文献加载失败，请重试或刷新页面。");
+      errorBox.textContent=section?t("Unable to load results. Retry or refresh the page.","结果加载失败，请重试或刷新页面。"):t("Unable to load studies. Retry or refresh the page.","文献加载失败，请重试或刷新页面。");
       retry.textContent=t("Retry","重试");
       retry.onclick=()=>{page=requested;render(false);};
       errorBox.append(retry);
@@ -406,10 +430,10 @@
   }
   function restore() {
     const p=params();
-    favoritesOnly=p.get("saved")==="1";
+    favoritesOnly=!section&&p.get("saved")==="1";
     order.value=p.get("sort")==="old"?"old":"new";
     chooseView(p.get("view")==="grid");
-    query.value=p.get("q")||"";
+    query.value=(!section||legacy)?p.get("q")||"":"";
     boxes.forEach(b=>{
       b.checked=p.getAll(b.name).includes(b.value);
       if(b.checked)b.closest("details").open=true;
@@ -418,6 +442,9 @@
     render(false,false);
   }
   window.addEventListener("popstate",restore);
+  if(section)window.addEventListener("hashchange",()=>{
+    if(Object.hasOwn(meta.anchors,location.hash.slice(1)))restore();
+  });
   window.addEventListener("pageshow",e=>{
     if(!e.persisted)return;
     try{
@@ -445,6 +472,7 @@
   }
   all("[data-reset]").forEach(b=>{b.onclick=()=>{clear();render();};});
   boxes.forEach(b=>{b.onchange=()=>render();});
+  if(!section){
   query.oninput=()=>render();
   $("search-form").onsubmit=e=>{e.preventDefault();render();$("library").scrollIntoView();};
   $("saved").onclick=e=>{
@@ -453,6 +481,7 @@
     clear();favoritesOnly=wanted;
     render();$("library").scrollIntoView();
   };
+  }
   order.onchange=()=>render();
   for(const b of view)b.onclick=()=>{
     chooseView(b.dataset.view==="grid");
