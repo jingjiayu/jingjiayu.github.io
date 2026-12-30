@@ -12,7 +12,7 @@
   for (const file of ['atlas/evidence.bin','atlas/ccf.json','atlas/ccf-zh.json',
     ...(document.documentElement.lang==='en'?[]:['atlas/catalog-zh.bin']),
     ...(new URLSearchParams(location.search).get('view')==='atlas'?['atlas/ccf.bin']:[])]) {
-    const path='./'+file+(file==='atlas/evidence.bin'||file==='atlas/catalog-zh.bin'?'?v=5a63a5ffb2aefd3e-ea74ba01e3b44213':'');
+    const path='./'+file+(file==='atlas/evidence.bin'||file==='atlas/catalog-zh.bin'?'?v=438a3520a7c008f5-6e0628130ff821f7':'');
     earlyAtlas.set(file,fetch(path,{cache:file.endsWith('.bin')?'no-cache':'default'}).catch(()=>null));
   }
   window.takeAtlasResponse=file=>{const r=earlyAtlas.get(file);earlyAtlas.delete(file);return r};
@@ -22,7 +22,7 @@
 @keyframes atlas-loading{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.index-loading svg{animation:none}}</style>
 <script defer src="./atlas/guide.js"></script>
-<script defer src="./catalog-meta.js?v=86a3a35e450ae47a"></script><script defer src="./atlas/shared.js"></script>
+<script defer src="./catalog-meta.js?v=fad2bcb97aebc311"></script><script defer src="./atlas/shared.js"></script>
 <script defer src="./atlas/references.js"></script><script defer src="./atlas/ccf.js"></script><script defer src="./atlas/network.js"></script><script defer src="./atlas/explore.js"></script>
 <script defer src="/pages-stats-v2.js" data-site="circuit"></script><link rel="privacy-policy" href="/privacy.html"></head>
 <body class="library-page">
